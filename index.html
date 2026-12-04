@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inductive Phonics &amp; Spelling Detective — Beginning ELL Practice Suite</title>
+  <!-- Tailwind CSS CDN for responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Nunito -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body.level-kids {
+      font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+    }
+    .word-chip {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .word-chip:active {
+      transform: scale(0.96);
+    }
+    .drag-over-teal {
+      background-color: #CCFBF1 !important;
+      border-color: #0D9488 !important;
+      transform: scale(1.015);
+      box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.15);
+    }
+    .drag-over-amber {
+      background-color: #FEF3C7 !important;
+      border-color: #D97706 !important;
+      transform: scale(1.015);
+      box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.15);
+    }
+    .speaking-pulse {
+      background-color: #E0E7FF !important;
+      border-color: #4F46E5 !important;
+      transform: scale(1.03);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      #reportModal {
+        position: static !important;
+        background: transparent !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      #reportCard {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Non-intrusive Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold text-center max-w-[92vw]"></div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="no-print sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title & Subtitle -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">🕵️</div>
+        <div>
+          <h1 id="uiAppTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Inductive Phonics &amp; Spelling Detective</h1>
+          <p id="uiAppSubtitle" class="text-xs text-slate-500 font-medium">Sort the words • Spot the pattern • Discover the rule yourself</p>
+        </div>
+      </div>
+
+      <!-- Controls: Age Toggle, Home Language Selector, Report Trigger -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-2xl bg-slate-200/80 p-1" role="group" aria-label="Age Level">
+          <button id="btnKids" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-800 shadow-sm transition">🧸 Kids (K–4)</button>
+          <button id="btnOlder" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">🎒 Older (5+)</button>
+        </div>
+
+        <select id="langSelect" aria-label="Home Language Support" class="bg-white border border-slate-300 text-xs sm:text-sm font-semibold rounded-2xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="en">🌐 English Only</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="uk">🇺🇦 Українська</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="prs">🇦🇫 دری</option>
+          <option value="ps">🇦🇫 پښتو</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="pt">🇧🇷 Português</option>
+          <option value="tl">🇵🇭 Tagalog</option>
+          <option value="ko">🇰🇷 한국어</option>
+        </select>
+
+        <button id="btnReport" type="button" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition shadow-sm">
+          🔍 <span id="badgeCount">0</span> • 🖨️ <span id="uiReportBtn">Report</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Step Inductive Learning Workspace -->
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <!-- Detective Case Selector Tabs -->
+    <section class="no-print bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <span id="uiChooseCase" class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Choose a Detective Case</span>
+        <span id="caseBadge" class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">Case 1 of 6</span>
+      </div>
+      <div id="caseTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+    </section>
+
+    <!-- STEP 1: Examine the Clues -->
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm">
+      <div class="mb-4">
+        <span id="uiStep1Badge" class="inline-block text-xs font-extrabold uppercase text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full mb-1">Step 1 • Examine the Clues</span>
+        <h2 id="caseTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Case 1: The Silent Letter at the End</h2>
+        <p id="casePrompt" class="text-sm text-slate-600 mt-0.5">Tap each word to listen. Compare Group A and Group B!</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Group A Clues -->
+        <div class="bg-teal-50/70 border-2 border-teal-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-900 mb-3 flex items-center justify-between">
+            <span id="groupALabel">Group A (Short Vowel)</span>
+            <span class="bg-white/90 text-teal-800 px-2.5 py-0.5 rounded-full text-[11px]">🔊 Tap to hear</span>
+          </div>
+          <div id="groupAClues" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Group B Clues -->
+        <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-amber-900 mb-3 flex items-center justify-between">
+            <span id="groupBLabel">Group B (Long Vowel)</span>
+            <span class="bg-white/90 text-amber-800 px-2.5 py-0.5 rounded-full text-[11px]">🔊 Tap to hear</span>
+          </div>
+          <div id="groupBClues" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: Sort the New Evidence -->
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm">
+      <div class="mb-4">
+        <span id="uiStep2Badge" class="inline-block text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">Step 2 • Sort the New Evidence</span>
+        <h3 id="uiSortHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">Drag or Tap a Word, Listen, and Put It in the Right Group</h3>
+      </div>
+
+      <!-- Mystery Word Staging Area -->
+      <div id="mysteryDeck" class="flex flex-wrap justify-center gap-3 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 mb-5 min-h-[80px]"></div>
+
+      <!-- Target Sorting Buckets (Supports both HTML5 Drop & Tap-to-Place) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="dropGroupA" role="button" tabindex="0" class="cursor-pointer text-left bg-teal-50 hover:bg-teal-100/80 border-2 border-teal-300 rounded-2xl p-4 transition focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="font-extrabold text-teal-950 text-sm" id="bucketATitle">Put in Group A</span>
+            <span id="uiTapDropA" class="text-xs font-bold text-teal-800 bg-white px-3 py-1 rounded-full shadow-xs">Drag or Tap Here</span>
+          </div>
+          <div id="sortedAList" class="flex flex-wrap gap-2 min-h-[38px]"></div>
+        </div>
+
+        <div id="dropGroupB" role="button" tabindex="0" class="cursor-pointer text-left bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-4 transition focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="font-extrabold text-amber-950 text-sm" id="bucketBTitle">Put in Group B</span>
+            <span id="uiTapDropB" class="text-xs font-bold text-amber-800 bg-white px-3 py-1 rounded-full shadow-xs">Drag or Tap Here</span>
+          </div>
+          <div id="sortedBList" class="flex flex-wrap gap-2 min-h-[38px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Crack the Spelling Rule -->
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm">
+      <span id="uiStep3Badge" class="inline-block text-xs font-extrabold uppercase text-purple-700 bg-purple-50 px-3 py-1 rounded-full mb-1">Step 3 • Crack the Spelling Rule</span>
+      <h3 id="ruleQuestion" class="text-lg sm:text-xl font-extrabold text-slate-900">What rule did you discover?</h3>
+      <p id="ruleQuestionTrans" class="hidden text-sm font-semibold text-indigo-700 mt-1"></p>
+      <div id="ruleOptions" class="space-y-2.5 mt-3"></div>
+      <div id="ruleRevealBox" class="hidden mt-4 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-sm sm:text-base font-bold text-emerald-950 space-y-1.5">
+        <div id="ruleRevealEn"></div>
+        <div id="ruleRevealTrans" class="hidden text-sm font-semibold text-emerald-800 pt-1 border-t border-emerald-200/80"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Student Progress Report Modal -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div id="reportCard" class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="uiReportTitle" class="text-xl font-extrabold text-slate-900">🖨️ Phonics Detective Report</h3>
+        <button id="btnCloseModal" type="button" aria-label="Close modal" class="no-print text-xl font-bold px-2.5 py-1 rounded-xl hover:bg-slate-100">✕</button>
+      </div>
+      <div>
+        <label for="studentNameInput" class="block text-xs font-bold text-slate-500 uppercase mb-1">Student Name</label>
+        <input id="studentNameInput" type="text" placeholder="Enter student name..." class="w-full border border-slate-300 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex justify-between items-center">
+        <div class="text-2xl font-black text-amber-950">🔍 <span id="modalBadgeCount">0</span> Cases Solved</div>
+        <div id="reportDate" class="text-xs font-bold text-amber-900"></div>
+      </div>
+      <div>
+        <div class="text-xs font-extrabold uppercase text-slate-500 mb-1.5">Solved Detective Cases</div>
+        <ul id="solvedList" class="space-y-1.5 text-sm max-h-44 overflow-y-auto"></ul>
+      </div>
+      <div class="no-print flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-200">
+        <button id="btnPrintReport" type="button" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">🖨️ Print / Save PDF</button>
+        <div class="flex items-center gap-2">
+          <button id="btnClearStep1" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">🗑️ Clear Log</button>
+          <div id="clearConfirmBox" class="hidden items-center gap-1.5">
+            <button id="btnClearYes" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Reset</button>
+            <button id="btnClearNo" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Multilingual UI Prompts for Beginning ELL Support
+    var UI_TEXT = {
+      en: {
+        choose: 'Choose a Detective Case',
+        step1: 'Step 1 • Examine the Clues',
+        step2: 'Step 2 • Sort the New Evidence',
+        sortHead: 'Drag or Tap a Word, Listen, and Put It in the Right Group',
+        tapDrop: 'Drag or Tap Here',
+        step3: 'Step 3 • Crack the Spelling Rule',
+        report: 'Report'
+      },
+      es: {
+        choose: 'Elige un caso de detective',
+        step1: 'Paso 1 • Examina las pistas',
+        step2: 'Paso 2 • Clasifica las palabras nuevas',
+        sortHead: 'Arrastra o toca una palabra, escucha y ponla en el grupo correcto',
+        tapDrop: 'Arrastra o toca aquí',
+        step3: 'Paso 3 • Descubre la regla ortográfica',
+        report: 'Informe'
+      },
+      ar: {
+        choose: 'اختر قضية المحقق',
+        step1: 'الخطوة ١ • افحص الأدلة',
+        step2: 'الخطوة ٢ • صنّف الكلمات الجديدة',
+        sortHead: 'اسحب الكلمة أو اضغط عليها، استمع، وضعها في المجموعة الصحيحة',
+        tapDrop: 'اسحب أو اضغط هنا',
+        step3: 'الخطوة ٣ • اكتشف قاعدة الإملاء',
+        report: 'التقرير'
+      },
+      zh: {
+        choose: '选择一个侦探案件',
+        step1: '第 1 步 • 观察线索',
+        step2: '第 2 步 • 分类新单词',
+        sortHead: '拖动或点击单词听发音，然后放入正确的组',
+        tapDrop: '拖到或点这里',
+        step3: '第 3 步 • 发现拼写规律',
+        report: '报告'
+      },
+      uk: {
+        choose: 'Оберіть справу детектива',
+        step1: 'Крок 1 • Вивчіть підказки',
+        step2: 'Крок 2 • Розсортуйте нові слова',
+        sortHead: 'Перетягніть або натисніть слово, послухайте та покладіть у правильну групу',
+        tapDrop: 'Перетягніть або натисніть',
+        step3: 'Крок 3 • Розгадайте правило правопису',
+        report: 'Звіт'
+      },
+      vi: {
+        choose: 'Chọn một vụ án thám tử',
+        step1: 'Bước 1 • Xem xét manh mối',
+        step2: 'Bước 2 • Phân loại từ mới',
+        sortHead: 'Kéo hoặc chạm vào từ, nghe và đặt vào đúng nhóm',
+        tapDrop: 'Kéo hoặc chạm vào đây',
+        step3: 'Bước 3 • Khám phá quy tắc chính tả',
+        report: 'Báo cáo'
+      },
+      prs: {
+        choose: 'یک دوسیه کارآگاه را انتخاب کنید',
+        step1: 'مرحله ۱ • سرنخ‌ها را بررسی کنید',
+        step2: 'مرحله ۲ • کلمات جدید را دسته‌بندی کنید',
+        sortHead: 'یک کلمه را بکشید یا بزنید، گوش دهید و در گروه درست بگذارید',
+        tapDrop: 'اینجا بکشید یا بزنید',
+        step3: 'مرحله ۳ • قاعده املا را کشف کنید',
+        report: 'گزارش'
+      },
+      ps: {
+        choose: 'د پلټونکي یوه قضیه وټاکئ',
+        step1: '۱ ګام • نښې وڅېړئ',
+        step2: '۲ ګام • نوي لغتونه ډلبندي کړئ',
+        sortHead: 'یو لغت راکاږئ یا کلیک کړئ، واورئ او په سمه ډله کې یې کېږدئ',
+        tapDrop: 'دلته راکاږئ یا کلیک وکړئ',
+        step3: '۳ ګام • د املا قاعده ومومئ',
+        report: 'راپور'
+      },
+      fr: {
+        choose: 'Choisis une enquête',
+        step1: 'Étape 1 • Examine les indices',
+        step2: 'Étape 2 • Classe les nouveaux mots',
+        sortHead: 'Glisse ou touche un mot, écoute et place-le dans le bon groupe',
+        tapDrop: 'Glisse ou touche ici',
+        step3: 'Étape 3 • Découvre la règle d’orthographe',
+        report: 'Rapport'
+      },
+      pt: {
+        choose: 'Escolha um caso de detetive',
+        step1: 'Passo 1 • Examine as pistas',
+        step2: 'Passo 2 • Separe as palavras novas',
+        sortHead: 'Arraste ou toque em uma palavra, ouça e coloque no grupo certo',
+        tapDrop: 'Arraste ou toque aqui',
+        step3: 'Passo 3 • Descubra a regra ortográfica',
+        report: 'Relatório'
+      },
+      tl: {
+        choose: 'Pumili ng Kaso ng Detektib',
+        step1: 'Hakbang 1 • Suriin ang mga Pahiwatig',
+        step2: 'Hakbang 2 • Pagbukud-bukurin ang mga Salita',
+        sortHead: 'I-drag o pindutin ang salita, pakinggan, at ilagay sa tamang grupo',
+        tapDrop: 'I-drag o pindutin dito',
+        step3: 'Hakbang 3 • Tuklasin ang Tuntunin sa Pagbaybay',
+        report: 'Ulat'
+      },
+      ko: {
+        choose: '탐정 사건 선택하기',
+        step1: '1단계 • 단서 살펴보기',
+        step2: '2단계 • 새 단어 분류하기',
+        sortHead: '단어를 끌거나 눌러서 듣고 알맞은 그룹에 넣으세요',
+        tapDrop: '여기로 끌거나 누르기',
+        step3: '3단계 • 철자 규칙 발견하기',
+        report: '보고서'
+      }
+    };
+
+    // Translations for Step 3 Rule Questions, Options, and Discovered Rules (11 Languages)
+    var RULE_TRANS = {
+      ik1: {
+        es: {
+          q: '¿Qué hace una "e" muda al final de una palabra?',
+          opts: ['Hace que la primera vocal diga su nombre largo (como cape y kite).', 'Hace que la palabra suene más fuerte al final.', 'Convierte cada vocal en un sonido de "o".'],
+          rule: 'Regla descubierta: La "e" muda final salta sobre una consonante y hace que la primera vocal diga su sonido largo (cap → cape, kit → kite).'
+        },
+        ar: {
+          q: 'ماذا يفعل حرف "e" الصامت في نهاية الكلمة؟',
+          opts: ['يجعل حرف العلة الأول ينطق اسمه الطويل (مثل cape و kite).', 'يجعل صوت الكلمة أعلى في النهاية.', 'يحول كل حرف علة إلى صوت "o".'],
+          rule: 'القاعدة المكتشفة: حرف "e" الصامت في النهاية يقفز فوق حرف ساكن ويجعل حرف العلة الأول ينطق صوته الطويل (cap → cape, kit → kite).'
+        },
+        zh: {
+          q: '词尾不发音的“e”有什么作用？',
+          opts: ['它让前面的第一个元音发长音（如 cape 和 kite）。', '它让单词结尾的声音更响亮。', '它把每个元音都变成“o”的发音。'],
+          rule: '发现的规律：词尾不发音的“e”越过一个辅音，让前面的元音发长音（cap → cape，kit → kite）！'
+        },
+        uk: {
+          q: 'Що робить німа літера «e» в кінці слова?',
+          opts: ['Вона змушує першу голосну звучати довго (як у cape та kite).', 'Вона робить кінець слова голоснішим.', 'Вона перетворює кожну голосну на звук «o».'],
+          rule: 'Відкрите правило: Німа кінцева «e» перестрибує через одну приголосну й робить першу голосну довгою (cap → cape, kit → kite)!'
+        },
+        vi: {
+          q: 'Chữ "e" câm ở cuối từ có tác dụng gì?',
+          opts: ['Nó làm nguyên âm đầu tiên đọc thành âm dài (như cape và kite).', 'Nó làm âm cuối của từ to hơn.', 'Nó biến mọi nguyên âm thành âm "o".'],
+          rule: 'Quy tắc khám phá: Chữ "e" câm ở cuối nhảy qua một phụ âm và làm nguyên âm đầu phát âm dài (cap → cape, kit → kite)!'
+        },
+        prs: {
+          q: 'حرف «e» خاموش در آخر کلمه چه کار می‌کند؟',
+          opts: ['باعث می‌شود حرف صدادار اول صدای دراز خود را بدهد (مانند cape و kite).', 'صدای آخر کلمه را بلندتر می‌سازد.', 'هر حرف صدادار را به صدای «o» تبدیل می‌کند.'],
+          rule: 'قاعده کشف‌شده: حرف «e» خاموش در آخر از روی یک حرف بی‌صدا می‌پرد و حرف صدادار اول را دراز تلفظ می‌کند (cap → cape, kit → kite)!'
+        },
+        ps: {
+          q: 'د کلمې په پای کې غلی «e» توری څه کوي؟',
+          opts: ['دا لومړی واول توری دې ته اړ باسي چې خپل اوږد غږ وباسي (لکه cape او kite).', 'د کلمې پای لوړ غږوي.', 'هر واول په «o» غږ بدلوي.'],
+          rule: 'کشف شوې قاعده: په پای کې غلی «e» له یو بې‌غږه توري تېرېږي او لومړي واول ته اوږد غږ ورکوي (cap → cape, kit → kite)!'
+        },
+        fr: {
+          q: 'Que fait un « e » muet à la fin d’un mot ?',
+          opts: ['Il fait prononcer la première voyelle avec son son long (comme cape et kite).', 'Il rend la fin du mot plus forte.', 'Il transforme chaque voyelle en son « o ».'],
+          rule: 'Règle découverte : Le « e » muet final saute par-dessus une consonne et donne à la première voyelle son son long (cap → cape, kit → kite) !'
+        },
+        pt: {
+          q: 'O que um "e" mudo no final de uma palavra faz?',
+          opts: ['Faz a primeira vogal dizer seu som longo (como cape e kite).', 'Faz o final da palavra soar mais alto.', 'Transforma toda vogal em som de "o".'],
+          rule: 'Regra descoberta: O "e" mudo final pula uma consoante e faz a primeira vogal ter som longo (cap → cape, kit → kite)!'
+        },
+        tl: {
+          q: 'Ano ang ginagawa ng tahimik na "e" sa dulo ng salita?',
+          opts: ['Pinahahaba nito ang tunog ng unang patinig (tulad ng cape at kite).', 'Pinapalakas nito ang dulo ng salita.', 'Ginagawa nitong tunog "o" ang bawat patinig.'],
+          rule: 'Natuklasang Tuntunin: Ang tahimik na "e" sa dulo ay lumalaktaw sa isang katinig upang pahabain ang tunog ng unang patinig (cap → cape, kit → kite)!'
+        },
+        ko: {
+          q: '단어 끝의 묵음 "e"는 어떤 역할을 하나요?',
+          opts: ['앞의 첫 번째 모음이 긴 소리(알파벳 이름 소리)를 내게 합니다 (cape, kite처럼).', '단어 끝소리를 더 크게 만듭니다.', '모든 모음을 "o" 소리로 바꿉니다.'],
+          rule: '발견한 규칙: 단어 끝의 묵음 "e"는 자음 하나를 건너뛰어 앞 모음을 장모음으로 만듭니다 (cap → cape, kit → kite)!'
+        }
+      },
+      ik2: {
+        es: {
+          q: '¿Cuándo escribimos el sonido /k/ con "ck"?',
+          opts: ['Al principio de una palabra.', 'Justo después de una vocal corta al final de una palabra de una sílaba.', 'Solo en nombres de animales.'],
+          rule: 'Regla descubierta: Usa "ck" justo después de una sola vocal corta al final de una palabra corta (duck, sock, kick).'
+        },
+        ar: {
+          q: 'متى نكتب صوت /k/ بالحرفين "ck"؟',
+          opts: ['في بداية الكلمة.', 'مباشرة بعد حرف علة قصير في نهاية كلمة من مقطع واحد.', 'فقط في أسماء الحيوانات.'],
+          rule: 'القاعدة المكتشفة: استخدم "ck" مباشرة بعد حرف علة قصير واحد في نهاية الكلمة القصيرة (duck, sock, kick).'
+        },
+        zh: {
+          q: '什么时候用“ck”拼写 /k/ 音？',
+          opts: ['在单词的最开头。', '在单音节词词尾的短元音之后。', '只在动物名称中。'],
+          rule: '发现的规律：在单音节词结尾、单个短元音之后使用“ck”（duck，sock，kick）！'
+        },
+        uk: {
+          q: 'Коли звук /k/ пишеться як «ck»?',
+          opts: ['На самому початку слова.', 'Одразу після короткої голосної в кінці односкладового слова.', 'Лише в назвах тварин.'],
+          rule: 'Відкрите правило: Пишіть «ck» одразу після однієї короткої голосної в кінці короткого слова (duck, sock, kick)!'
+        },
+        vi: {
+          q: 'Khi nào ta viết âm /k/ bằng "ck"?',
+          opts: ['Ở ngay đầu từ.', 'Ngay sau một nguyên âm ngắn ở cuối từ có một âm tiết.', 'Chỉ trong tên các loài vật.'],
+          rule: 'Quy tắc khám phá: Dùng "ck" ngay sau một nguyên âm ngắn ở cuối từ ngắn một âm tiết (duck, sock, kick)!'
+        },
+        prs: {
+          q: 'چه وقت صدای /k/ را با «ck» می‌نویسیم؟',
+          opts: ['در ابتدای کلمه.', 'دقیقاً بعد از یک حرف صدادار کوتاه در آخر کلمه یک‌هجایی.', 'فقط در نام حیوانات.'],
+          rule: 'قاعده کشف‌شده: «ck» را دقیقاً بعد از یک حرف صدادار کوتاه در آخر کلمه کوتاه به کار ببرید (duck, sock, kick)!'
+        },
+        ps: {
+          q: 'کله د /k/ غږ په «ck» لیکو؟',
+          opts: ['د کلمې په پیل کې.', 'د یوې څپې لرونکې کلمې په پای کې له لنډ واول سمدستي وروسته.', 'یوازې د حیواناتو په نومونو کې.'],
+          rule: 'کشف شوې قاعده: د لنډې کلمې په پای کې له یوه لنډ واول سمدستي وروسته «ck» وکاروئ (duck, sock, kick)!'
+        },
+        fr: {
+          q: 'Quand écrit-on le son /k/ avec « ck » ?',
+          opts: ['Au tout début d’un mot.', 'Juste après une voyelle courte à la fin d’un mot d’une syllabe.', 'Seulement dans les noms d’animaux.'],
+          rule: 'Règle découverte : Utilise « ck » juste après une voyelle courte à la fin d’un mot court (duck, sock, kick) !'
+        },
+        pt: {
+          q: 'Quando escrevemos o som /k/ com "ck"?',
+          opts: ['Bem no começo de uma palavra.', 'Logo após uma vogal curta no final de uma palavra de uma sílaba.', 'Apenas em nomes de animais.'],
+          rule: 'Regra descoberta: Use "ck" logo após uma única vogal curta no final de uma palavra curta (duck, sock, kick)!'
+        },
+        tl: {
+          q: 'Kailan natin isinusulat ang tunog na /k/ gamit ang "ck"?',
+          opts: ['Sa pinakasimula ng salita.', 'Pagkatapos mismo ng maikling patinig sa dulo ng salitang may isang pantig.', 'Sa pangalan lamang ng mga hayop.'],
+          rule: 'Natuklasang Tuntunin: Gamitin ang "ck" pagkatapos mismo ng isang maikling patinig sa dulo ng maikling salita (duck, sock, kick)!'
+        },
+        ko: {
+          q: '언제 /k/ 소리를 "ck"로 표기하나요?',
+          opts: ['단어의 맨 처음에 올 때.', '1음절 단어 끝에서 단모음 바로 뒤에 올 때.', '동물 이름에만 사용할 때.'],
+          rule: '발견한 규칙: 1음절 짧은 단어의 끝에서 단모음 바로 뒤에는 "ck"를 씁니다 (duck, sock, kick)!'
+        }
+      },
+      ik3: {
+        es: {
+          q: '¿Qué palabras necesitan "-es" en lugar de solo "-s"?',
+          opts: ['Palabras que terminan en sonidos sibilantes: s, x, z, ch o sh.', 'Palabras de más de cinco letras.', 'Palabras que empiezan con vocal.'],
+          rule: 'Regla descubierta: Añade "-es" (¡y una sílaba extra!) cuando una palabra termina en s, x, z, ch o sh (bus → buses, box → boxes).'
+        },
+        ar: {
+          q: 'أي كلمات تحتاج إلى "-es" بدلاً من "-s" فقط؟',
+          opts: ['الكلمات التي تنتهي بأصوات الصفير: s أو x أو z أو ch أو sh.', 'الكلمات الأطول من خمسة أحرف.', 'الكلمات التي تبدأ بحرف علة.'],
+          rule: 'القاعدة المكتشفة: أضف "-es" (ومقطعاً صوتياً إضافياً) عندما تنتهي الكلمة بـ s أو x أو z أو ch أو sh (bus → buses, box → boxes).'
+        },
+        zh: {
+          q: '哪些单词需要加“-es”而不是只加“-s”？',
+          opts: ['以 s、x、z、ch 或 sh 结尾的单词。', '超过五个字母的单词。', '以元音开头的单词。'],
+          rule: '发现的规律：当单词以 s、x、z、ch 或 sh 结尾时，加“-es”（并多读一个音节，如 bus → buses，box → boxes）。'
+        },
+        uk: {
+          q: 'Яким словам потрібне закінчення «-es» замість просто «-s»?',
+          opts: ['Словам, що закінчуються на шиплячі або свистячі звуки: s, x, z, ch або sh.', 'Словам довшим за п’ять літер.', 'Словам, що починаються з голосної.'],
+          rule: 'Відкрите правило: Додавайте «-es» (і додатковий склад!), коли слово закінчується на s, x, z, ch або sh (bus → buses, box → boxes).'
+        },
+        vi: {
+          q: 'Những từ nào cần thêm "-es" thay vì chỉ "-s"?',
+          opts: ['Từ kết thúc bằng âm gió/xì: s, x, z, ch hoặc sh.', 'Từ dài hơn năm chữ cái.', 'Từ bắt đầu bằng nguyên âm.'],
+          rule: 'Quy tắc khám phá: Thêm "-es" (và thêm một âm tiết!) khi từ kết thúc bằng s, x, z, ch hoặc sh (bus → buses, box → boxes).'
+        },
+        prs: {
+          q: 'کدام کلمات به جای «-s» تنها به «-es» نیاز دارند؟',
+          opts: ['کلماتی که به صداهای سوت‌دار s, x, z, ch یا sh ختم می‌شوند.', 'کلماتی که بیشتر از پنج حرف دارند.', 'کلماتی که با حرف صدادار شروع می‌شوند.'],
+          rule: 'قاعده کشف‌شده: وقتی کلمه به s, x, z, ch یا sh ختم می‌شود، «-es» اضافه کنید (bus → buses, box → boxes).'
+        },
+        ps: {
+          q: 'کوم لغتونه د یوازې «-s» پر ځای «-es» ته اړتیا لري؟',
+          opts: ['هغه لغتونه چې په s, x, z, ch یا sh پای ته رسېږي.', 'هغه لغتونه چې له پنځو تورو اوږده وي.', 'هغه لغتونه چې په واول پیلېږي.'],
+          rule: 'کشف شوې قاعده: کله چې لغت په s, x, z, ch یا sh پای ته رسېږي، «-es» ورزیات کړئ (bus → buses, box → boxes).'
+        },
+        fr: {
+          q: 'Quels mots ont besoin de « -es » au lieu de simplement « -s » ?',
+          opts: ['Les mots se terminant par s, x, z, ch ou sh.', 'Les mots de plus de cinq lettres.', 'Les mots commençant par une voyelle.'],
+          rule: 'Règle découverte : Ajoute « -es » (et une syllabe en plus !) quand un mot se termine par s, x, z, ch ou sh (bus → buses, box → boxes).'
+        },
+        pt: {
+          q: 'Quais palavras precisam de "-es" em vez de apenas "-s"?',
+          opts: ['Palavras terminadas em s, x, z, ch ou sh.', 'Palavras com mais de cinco letras.', 'Palavras que começam com vogal.'],
+          rule: 'Regra descoberta: Adicione "-es" (e uma sílaba extra!) quando a palavra terminar em s, x, z, ch ou sh (bus → buses, box → boxes).'
+        },
+        tl: {
+          q: 'Aling mga salita ang nangangailangan ng "-es" sa halip na "-s" lang?',
+          opts: ['Mga salitang nagtatapos sa tunog na s, x, z, ch, o sh.', 'Mga salitang mas mahaba sa limang letra.', 'Mga salitang nagsisimula sa patinig.'],
+          rule: 'Natuklasang Tuntunin: Magdagdag ng "-es" kapag ang salita ay nagtatapos sa s, x, z, ch, o sh (bus → buses, box → boxes).'
+        },
+        ko: {
+          q: '어떤 단어에 "-s" 대신 "-es"를 붙이나요?',
+          opts: ['s, x, z, ch, sh 소리로 끝나는 단어.', '다섯 글자보다 긴 단어.', '모음으로 시작하는 단어.'],
+          rule: '발견한 규칙: 단어가 s, x, z, ch, sh로 끝나면 "-es"를 붙이고 한 음절을 더 발음합니다 (bus → buses, box → boxes).'
+        }
+      },
+      ik4: {
+        es: {
+          q: '¿Dónde van "ai" y "ay" en una palabra?',
+          opts: ['"ai" va en medio de una palabra; "ay" va al final.', '"ay" va al principio; "ai" va al final.', 'Nunca se usan en palabras cortas.'],
+          rule: 'Regla descubierta: Usa "ai" dentro de una palabra antes de una consonante (rain, train) y "ay" al final de la palabra (day, play).'
+        },
+        ar: {
+          q: 'أين يقع "ai" و "ay" في الكلمة؟',
+          opts: ['"ai" يأتي في وسط الكلمة؛ و "ay" يأتي في نهايتها.', '"ay" يأتي في البداية؛ و "ai" في النهاية.', 'لا يُستخدمان أبداً في الكلمات القصيرة.'],
+          rule: 'القاعدة المكتشفة: استخدم "ai" داخل الكلمة قبل حرف ساكن (rain, train) و "ay" في نهاية الكلمة (day, play).'
+        },
+        zh: {
+          q: '“ai”和“ay”在单词中的什么位置？',
+          opts: ['“ai”在单词中间；“ay”在单词末尾。', '“ay”在开头；“ai”在末尾。', '它们从不用于短单词中。'],
+          rule: '发现的规律：在单词中间、辅音前面用“ai”（rain，train），在单词末尾用“ay”（day，play）！'
+        },
+        uk: {
+          q: 'Де в слові пишуться «ai» та «ay»?',
+          opts: ['«ai» стоїть у середині слова; «ay» — у кінці.', '«ay» на початку; «ai» — у кінці.', 'Вони ніколи не вживаються в коротких словах.'],
+          rule: 'Відкрите правило: Пишіть «ai» всередині слова перед приголосною (rain, train), а «ay» — у кінці слова (day, play)!'
+        },
+        vi: {
+          q: '"ai" và "ay" nằm ở vị trí nào trong từ?',
+          opts: ['"ai" nằm ở giữa từ; "ay" nằm ở cuối từ.', '"ay" ở đầu từ; "ai" ở cuối từ.', 'Chúng không bao giờ dùng trong từ ngắn.'],
+          rule: 'Quy tắc khám phá: Dùng "ai" ở giữa từ trước phụ âm (rain, train) và dùng "ay" ở cuối từ (day, play)!'
+        },
+        prs: {
+          q: '«ai» و «ay» در کجای کلمه قرار می‌گیرند؟',
+          opts: ['«ai» در وسط کلمه می‌آید؛ «ay» در آخر کلمه می‌آید.', '«ay» در اول و «ai» در آخر می‌آید.', 'هرگز در کلمات کوتاه استفاده نمی‌شوند.'],
+          rule: 'قاعده کشف‌شده: «ai» را در وسط کلمه قبل از حرف بی‌صدا (rain, train) و «ay» را در آخر کلمه (day, play) به کار ببرید!'
+        },
+        ps: {
+          q: '«ai» او «ay» د کلمې په کومه برخه کې راځي؟',
+          opts: ['«ai» د کلمې په منځ کې راځي؛ «ay» د کلمې په پای کې راځي.', '«ay» په پیل او «ai» په پای کې راځي.', 'په لنډو کلمو کې هېڅ نه کارول کېږي.'],
+          rule: 'کشف شوې قاعده: «ai» د کلمې په منځ کې له بې‌غږه توري مخکې (rain, train) او «ay» د کلمې په پای کې (day, play) وکاروئ!'
+        },
+        fr: {
+          q: 'Où se placent « ai » et « ay » dans un mot ?',
+          opts: ['« ai » se place au milieu du mot ; « ay » se place à la fin.', '« ay » au début ; « ai » à la fin.', 'Ils ne sont jamais utilisés dans les mots courts.'],
+          rule: 'Règle découverte : Utilise « ai » à l’intérieur d’un mot avant une consonne (rain, train) et « ay » à la fin d’un mot (day, play) !'
+        },
+        pt: {
+          q: 'Onde "ai" e "ay" ficam em uma palavra?',
+          opts: ['"ai" fica no meio da palavra; "ay" fica no final.', '"ay" fica no início; "ai" no final.', 'Nunca são usados em palavras curtas.'],
+          rule: 'Regra descoberta: Use "ai" dentro da palavra antes de consoante (rain, train) e "ay" no final da palavra (day, play)!'
+        },
+        tl: {
+          q: 'Saan nakalagay ang "ai" at "ay" sa isang salita?',
+          opts: ['Ang "ai" ay nasa gitna ng salita; ang "ay" ay nasa dulo.', 'Ang "ay" ay nasa simula; ang "ai" ay nasa dulo.', 'Hindi sila ginagamit sa maiikling salita.'],
+          rule: 'Natuklasang Tuntunin: Gamitin ang "ai" sa loob ng salita bago ang katinig (rain, train) at "ay" sa dulo ng salita (day, play)!'
+        },
+        ko: {
+          q: '단어에서 "ai"와 "ay"는 어디에 위치하나요?',
+          opts: ['"ai"는 단어 중간에 오고, "ay"는 단어 끝에 옵니다.', '"ay"는 맨 앞에, "ai"는 맨 끝에 옵니다.', '짧은 단어에는 절대 쓰이지 않습니다.'],
+          rule: '발견한 규칙: 단어 중간의 자음 앞에는 "ai"(rain, train), 단어 끝에는 "ay"(day, play)를 씁니다!'
+        }
+      },
+      ik5: {
+        es: {
+          q: '¿Cuándo se duplican f, l y s al final de una palabra corta?',
+          opts: ['Justo después de una sola vocal corta en una palabra de una sílaba.', 'Siempre que la palabra empiece con mayúscula.', 'Solo después de vocales largas.'],
+          rule: 'Regla descubierta (Regla FLOSS): Duplica f, l, s (y a menudo z) justo después de una sola vocal corta en palabras de 1 sílaba (bell, miss, off).'
+        },
+        ar: {
+          q: 'متى تتضاعف الحروف f و l و s في نهاية الكلمة القصيرة؟',
+          opts: ['مباشرة بعد حرف علة قصير واحد في كلمة من مقطع واحد.', 'كلما بدأت الكلمة بحرف كبير.', 'فقط بعد حروف العلة الطويلة.'],
+          rule: 'القاعدة المكتشفة (قاعدة FLOSS): ضاعف f و l و s مباشرة بعد حرف علة قصير واحد في كلمة من مقطع واحد (bell, miss, off).'
+        },
+        zh: {
+          q: '短单词结尾的 f、l 和 s 什么时候双写？',
+          opts: ['在单音节词中单个短元音之后。', '只要单词以大写字母开头。', '只在长元音之后。'],
+          rule: '发现的规律（FLOSS 规则）：在单音节词中，单个短元音后面的 f、l、s（通常还有 z）要双写（bell，miss，off）！'
+        },
+        uk: {
+          q: 'Коли літери f, l та s подвоюються в кінці короткого слова?',
+          opts: ['Одразу після однієї короткої голосної в односкладовому слові.', 'Коли слово починається з великої літери.', 'Лише після довгих голосних.'],
+          rule: 'Відкрите правило (Правило FLOSS): Подвоюйте f, l, s (і часто z) одразу після однієї короткої голосної в 1-складовому слові (bell, miss, off)!'
+        },
+        vi: {
+          q: 'Khi nào các chữ f, l và s gấp đôi ở cuối từ ngắn?',
+          opts: ['Ngay sau một nguyên âm ngắn trong từ có một âm tiết.', 'Bất cứ khi nào từ bắt đầu bằng chữ hoa.', 'Chỉ sau nguyên âm dài.'],
+          rule: 'Quy tắc khám phá (Quy tắc FLOSS): Gấp đôi f, l, s ngay sau một nguyên âm ngắn trong từ một âm tiết (bell, miss, off)!'
+        },
+        prs: {
+          q: 'چه وقت حروف f، l و s در آخر کلمه کوتاه دوچند می‌شوند؟',
+          opts: ['دقیقاً بعد از یک حرف صدادار کوتاه در یک کلمه یک‌هجایی.', 'هر وقت کلمه با حرف بزرگ شروع شود.', 'فقط بعد از حروف صدادار دراز.'],
+          rule: 'قاعده کشف‌شده (قاعده FLOSS): حروف f, l, s را دقیقاً بعد از یک حرف صدادار کوتاه در کلمه یک‌هجایی دوچند کنید (bell, miss, off)!'
+        },
+        ps: {
+          q: 'کله د لنډې کلمې په پای کې f، l او s دوه چنده لیکل کېږي؟',
+          opts: ['په یوه څپه لرونکې کلمه کې له یوه لنډ واول سمدستي وروسته.', 'هر کله چې کلمه په غټ توري پیل شي.', 'یوازې له اوږدو واولونو وروسته.'],
+          rule: 'کشف شوې قاعده (FLOSS قاعده): په یوه څپه لرونکې کلمه کې له یوه لنډ واول وروسته f, l, s دوه چنده ولیکئ (bell, miss, off)!'
+        },
+        fr: {
+          q: 'Quand double-t-on f, l et s à la fin d’un mot court ?',
+          opts: ['Juste après une seule voyelle courte dans un mot d’une syllabe.', 'Chaque fois que le mot commence par une majuscule.', 'Uniquement après les voyelles longues.'],
+          rule: 'Règle découverte (Règle FLOSS) : Double f, l, s juste après une voyelle courte dans un mot d’une syllabe (bell, miss, off) !'
+        },
+        pt: {
+          q: 'Quando f, l e s dobram no final de uma palavra curta?',
+          opts: ['Logo após uma única vogal curta em uma palavra de uma sílaba.', 'Sempre que a palavra começa com letra maiúscula.', 'Apenas após vogais longas.'],
+          rule: 'Regra descoberta (Regra FLOSS): Dobre f, l, s logo após uma vogal curta em palavras de 1 sílaba (bell, miss, off)!'
+        },
+        tl: {
+          q: 'Kailan dinodoble ang f, l, at s sa dulo ng maikling salita?',
+          opts: ['Pagkatapos mismo ng isang maikling patinig sa salitang may isang pantig.', 'Tuwing nagsisimula sa malaking titik ang salita.', 'Pagkatapos lamang ng mahahabang patinig.'],
+          rule: 'Natuklasang Tuntunin (FLOSS Rule): Doblehin ang f, l, s pagkatapos ng isang maikling patinig sa 1-pantig na salita (bell, miss, off)!'
+        },
+        ko: {
+          q: '짧은 단어 끝에서 f, l, s는 언제 두 번 겹쳐 쓰나요?',
+          opts: ['1음절 단어에서 단모음 하나 바로 뒤에 올 때.', '단어가 대문자로 시작할 때마다.', '장모음 뒤에만 올 때.'],
+          rule: '발견한 규칙 (FLOSS 규칙): 1음절 단어에서 단모음 하나 바로 뒤의 f, l, s는 두 번 씁니다 (bell, miss, off)!'
+        }
+      },
+      ik6: {
+        es: {
+          q: '¿Cuándo hace la letra "c" un sonido suave /s/?',
+          opts: ['Cuando la "c" va seguida de e, i o y.', 'Cuando la "c" va seguida de a, o o u.', 'Solo al final de una oración.'],
+          rule: 'Regla descubierta: La "c" suena suave /s/ antes de e, i o y (city, cent, pencil) y fuerte /k/ antes de a, o o u (cat, cot, cup).'
+        },
+        ar: {
+          q: 'متى يصدر حرف "c" صوتاً ناعماً /s/؟',
+          opts: ['عندما يتبع حرف "c" أحد الحروف e أو i أو y.', 'عندما يتبعه a أو o أو u.', 'فقط في نهاية الجملة.'],
+          rule: 'القاعدة المكتشفة: ينطق حرف "c" ناعماً /s/ قبل e أو i أو y (city, cent, pencil)، وقوياً /k/ قبل a أو o أو u (cat, cot, cup).'
+        },
+        zh: {
+          q: '字母“c”什么时候发软音 /s/？',
+          opts: ['当“c”后面跟着 e、i 或 y 时。', '当“c”后面跟着 a、o 或 u 时。', '只在句子末尾。'],
+          rule: '发现的规律：“c”在 e、i 或 y 前发软音 /s/（city，cent，pencil），在 a、o 或 u 前发硬音 /k/（cat，cot，cup）！'
+        },
+        uk: {
+          q: 'Коли літера «c» дає м’який звук /s/?',
+          opts: ['Коли після «c» стоїть e, i або y.', 'Коли після «c» стоїть a, o або u.', 'Лише в кінці речення.'],
+          rule: 'Відкрите правило: «c» читається як м’який /s/ перед e, i або y (city, cent, pencil) і як твердий /k/ перед a, o або u (cat, cot, cup)!'
+        },
+        vi: {
+          q: 'Khi nào chữ "c" phát âm nhẹ là /s/?',
+          opts: ['Khi sau "c" là e, i hoặc y.', 'Khi sau "c" là a, o hoặc u.', 'Chỉ ở cuối câu.'],
+          rule: 'Quy tắc khám phá: "c" đọc nhẹ là /s/ trước e, i hoặc y (city, cent, pencil) và đọc cứng là /k/ trước a, o hoặc u (cat, cot, cup)!'
+        },
+        prs: {
+          q: 'چه وقت حرف «c» صدای نرم /s/ می‌دهد؟',
+          opts: ['وقتی بعد از «c» حروف e، i یا y بیاید.', 'وقتی بعد از «c» حروف a، o یا u بیاید.', 'فقط در آخر جمله.'],
+          rule: 'قاعده کشف‌شده: حرف «c» قبل از e، i یا y صدای نرم /s/ می‌دهد (city, cent, pencil) و قبل از a، o یا u صدای سخت /k/ می‌دهد (cat, cot, cup)!'
+        },
+        ps: {
+          q: 'کله د «c» توری نرم /s/ غږ کوي؟',
+          opts: ['کله چې له «c» وروسته e، i یا y راشي.', 'کله چې له «c» وروسته a، o یا u راشي.', 'یوازې د جملې په پای کې.'],
+          rule: 'کشف شوې قاعده: «c» له e، i یا y مخکې نرم /s/ غږ کوي (city, cent, pencil) او له a، o یا u مخکې کلک /k/ غږ کوي (cat, cot, cup)!'
+        },
+        fr: {
+          q: 'Quand la lettre « c » fait-elle un son doux /s/ ?',
+          opts: ['Quand « c » est suivi de e, i ou y.', 'Quand « c » est suivi de a, o ou u.', 'Seulement à la fin d’une phrase.'],
+          rule: 'Règle découverte : « c » se prononce /s/ devant e, i ou y (city, cent, pencil) et /k/ devant a, o ou u (cat, cot, cup) !'
+        },
+        pt: {
+          q: 'Quando a letra "c" faz um som suave /s/?',
+          opts: ['Quando "c" é seguido por e, i ou y.', 'Quando "c" é seguido por a, o ou u.', 'Apenas no final de uma frase.'],
+          rule: 'Regra descoberta: "c" tem som suave /s/ antes de e, i ou y (city, cent, pencil) e som forte /k/ antes de a, o ou u (cat, cot, cup)!'
+        },
+        tl: {
+          q: 'Kailan nagiging malambot na tunog /s/ ang titik "c"?',
+          opts: ['Kapag sinusundan ng e, i, o y ang "c".', 'Kapag sinusundan ng a, o, o u ang "c".', 'Sa dulo lamang ng pangungusap.'],
+          rule: 'Natuklasang Tuntunin: Ang "c" ay tumutunog na /s/ bago ang e, i, o y (city, cent, pencil), at /k/ bago ang a, o, o u (cat, cot, cup)!'
+        },
+        ko: {
+          q: '글자 "c"는 언제 부드러운 /s/ 소리를 내나요?',
+          opts: ['"c" 뒤에 e, i, y가 올 때.', '"c" 뒤에 a, o, u가 올 때.', '문장의 맨 끝에서만.'],
+          rule: '발견한 규칙: "c"는 e, i, y 앞에서 부드러운 /s/ 소리(city, cent, pencil), a, o, u 앞에서 강한 /k/ 소리(cat, cot, cup)가 납니다!'
+        }
+      },
+      io1: {
+        es: {
+          q: '¿Cómo cambia la "e" final a la sílaba?',
+          opts: ['Convierte una sílaba cerrada de vocal corta en una sílaba VCe de vocal larga.', 'Añade una sílaba extra pronunciada al final.', 'Hace que la consonante sea muda.'],
+          rule: 'Regla descubierta: En palabras Vocal-Consonante-e (VCe), la "e" muda final indica una vocal larga (plan → plane, not → note).'
+        },
+        ar: {
+          q: 'كيف يغيّر حرف "e" النهائي المقطع الصوتي؟',
+          opts: ['يحوّل المقطع المغلق ذا العلة القصيرة إلى مقطع VCe ذي علة طويلة.', 'يضيف مقطعاً منطوقاً إضافياً في النهاية.', 'يجعل الحرف الساكن صامتاً.'],
+          rule: 'القاعدة المكتشفة: في كلمات VCe، يشير حرف "e" الصامت في النهاية إلى صوت علة طويل (plan → plane, not → note).'
+        },
+        zh: {
+          q: '词尾的“e”如何改变音节？',
+          opts: ['它将短元音闭音节变成有长元音的 VCe 音节。', '它在词尾增加一个读出来的音节。', '它使辅音不发音。'],
+          rule: '发现的规律：在元音-辅音-e（VCe）结构中，词尾不发音的“e”提示前面的元音读长音（plan → plane，not → note）。'
+        },
+        uk: {
+          q: 'Як кінцева «e» змінює склад?',
+          opts: ['Вона перетворює закритий склад із короткою голосною на склад VCe із довгою голосною.', 'Вона додає зайвий склад у кінці.', 'Вона робить приголосну німою.'],
+          rule: 'Відкрите правило: У словах типу VCe німа кінцева «e» вказує на довгий голосний звук (plan → plane, not → note).'
+        },
+        vi: {
+          q: 'Chữ "e" ở cuối làm thay đổi âm tiết như thế nào?',
+          opts: ['Nó biến âm tiết đóng nguyên âm ngắn thành âm tiết VCe nguyên âm dài.', 'Nó thêm một âm tiết được phát âm ở cuối.', 'Nó làm phụ âm bị câm.'],
+          rule: 'Quy tắc khám phá: Trong từ mẫu VCe, chữ "e" câm ở cuối báo hiệu nguyên âm đọc dài (plan → plane, not → note).'
+        },
+        prs: {
+          q: 'حرف «e» پایانی چگونه هجا را تغییر می‌دهد؟',
+          opts: ['هجای بسته با مصوت کوتاه را به هجای VCe با مصوت دراز تبدیل می‌کند.', 'یک هجای اضافی تلفظ‌شده در آخر می‌افزاید.', 'حرف بی‌صدا را خاموش می‌کند.'],
+          rule: 'قاعده کشف‌شده: در کلمات VCe، حرف «e» خاموش پایانی نشانه مصوت دراز است (plan → plane, not → note).'
+        },
+        ps: {
+          q: 'په پای کې «e» څنګه څپه بدلوي؟',
+          opts: ['تړلې لنډ-واول څپه په اوږد-واول VCe څپه بدلوي.', 'په پای کې یوه بله تلفظ کېدونکې څپه زیاتوي.', 'بې‌غږه توری غلی کوي.'],
+          rule: 'کشف شوې قاعده: په VCe کلمو کې، په پای کې غلی «e» د اوږد واول غږ نښه ده (plan → plane, not → note).'
+        },
+        fr: {
+          q: 'Comment le « e » final modifie-t-il la syllabe ?',
+          opts: ['Il transforme une syllabe fermée à voyelle courte en syllabe VCe à voyelle longue.', 'Il ajoute une syllabe prononcée à la fin.', 'Il rend la consonne muette.'],
+          rule: 'Règle découverte : Dans les mots VCe, le « e » muet final indique une voyelle longue (plan → plane, not → note).'
+        },
+        pt: {
+          q: 'Como o "e" final muda a sílaba?',
+          opts: ['Transforma uma sílaba fechada de vogal curta em uma sílaba VCe de vogal longa.', 'Adiciona uma sílaba pronunciada no final.', 'Torna a consoante muda.'],
+          rule: 'Regra descoberta: Em palavras VCe, o "e" mudo final sinaliza uma vogal longa (plan → plane, not → note).'
+        },
+        tl: {
+          q: 'Paano binabago ng huling "e" ang pantig?',
+          opts: ['Ginagawa nitong mahabang patinig (VCe) ang saradong maikling patinig.', 'Nagdaragdag ito ng isa pang binibigkas na pantig sa dulo.', 'Ginagawa nitong tahimik ang katinig.'],
+          rule: 'Natuklasang Tuntunin: Sa mga salitang VCe, ang tahimik na "e" sa dulo ay hudyat ng mahabang patinig (plan → plane, not → note).'
+        },
+        ko: {
+          q: '단어 끝의 "e"가 음절을 어떻게 바꾸나요?',
+          opts: ['단모음 폐음절을 장모음 VCe 음절로 바꿉니다.', '끝에 발음되는 음절을 하나 더 추가합니다.', '자음을 묵음으로 만듭니다.'],
+          rule: '발견한 규칙: 모음-자음-e(VCe) 단어에서 끝의 묵음 "e"는 앞 모음이 장모음임을 알려줍니다 (plan → plane, not → note).'
+        }
+      },
+      io2: {
+        es: {
+          q: '¿Cuándo se duplica la consonante final antes de añadir -ing?',
+          opts: ['Cuando una palabra base de 1 sílaba termina en 1 vocal corta + 1 consonante (CVC).', 'Cuando la palabra base tiene dos vocales juntas.', 'Siempre que la palabra tenga más de seis letras.'],
+          rule: 'Regla descubierta (Regla 1-1-1): En palabras de 1 sílaba que terminan en 1 vocal corta + 1 consonante (run, sit, shop), duplica la consonante final antes de -ing.'
+        },
+        ar: {
+          q: 'متى نضاعف الحرف الساكن الأخير قبل إضافة -ing؟',
+          opts: ['عندما تنتهي كلمة من مقطع واحد بحرف علة قصير واحد + حرف ساكن واحد (CVC).', 'عندما تحتوي الكلمة على حرفي علة معاً.', 'كلما زادت الكلمة عن ستة أحرف.'],
+          rule: 'القاعدة المكتشفة (قاعدة 1-1-1): في الكلمة ذات المقطع الواحد المنتهية بعلة قصيرة واحدة + ساكن واحد (run, sit, shop)، ضاعف الحرف الساكن قبل -ing.'
+        },
+        zh: {
+          q: '什么时候在加 -ing 之前双写词尾辅音？',
+          opts: ['当单音节词以 1 个短元音 + 1 个辅音（CVC）结尾时。', '当原词有两个元音连在一起时。', '只要单词超过六个字母。'],
+          rule: '发现的规律（1-1-1 双写规则）：以 1 个短元音 + 1 个辅音结尾的单音节词（run，sit，shop），加 -ing 前双写词尾辅音！'
+        },
+        uk: {
+          q: 'Коли подвоюється кінцева приголосна перед додаванням -ing?',
+          opts: ['Коли 1-складове слово закінчується на 1 коротку голосну + 1 приголосну (CVC).', 'Коли в слові дві голосні поруч.', 'Коли слово має понад шість літер.'],
+          rule: 'Відкрите правило (Правило 1-1-1): У 1-складовому слові на 1 коротку голосну + 1 приголосну (run, sit, shop) подвоюйте кінцеву приголосну перед -ing!'
+        },
+        vi: {
+          q: 'Khi nào gấp đôi phụ âm cuối trước khi thêm -ing?',
+          opts: ['Khi từ gốc 1 âm tiết kết thúc bằng 1 nguyên âm ngắn + 1 phụ âm (CVC).', 'Khi từ gốc có hai nguyên âm đứng cạnh nhau.', 'Bất cứ khi nào từ có hơn sáu chữ cái.'],
+          rule: 'Quy tắc khám phá (Quy tắc 1-1-1): Ở từ 1 âm tiết kết thúc bằng 1 nguyên âm ngắn + 1 phụ âm (run, sit, shop), hãy gấp đôi phụ âm cuối trước -ing!'
+        },
+        prs: {
+          q: 'چه وقت حرف بی‌صدای آخر را قبل از افزودن -ing دوچند می‌کنیم؟',
+          opts: ['وقتی یک کلمه یک‌هجایی به ۱ مصوت کوتاه + ۱ حرف بی‌صدا (CVC) ختم شود.', 'وقتی کلمه دو مصوت کنار هم داشته باشد.', 'هر وقت کلمه بیشتر از شش حرف داشته باشد.'],
+          rule: 'قاعده کشف‌شده (قاعده 1-1-1): در کلمه یک‌هجایی ختم‌شده به ۱ مصوت کوتاه + ۱ حرف بی‌صدا (run, sit, shop)، حرف بی‌صدای آخر را قبل از -ing دوچند کنید!'
+        },
+        ps: {
+          q: 'کله د -ing له زیاتولو مخکې وروستی بې‌غږه توری دوه چنده کېږي؟',
+          opts: ['کله چې یوه څپه لرونکې کلمه په ۱ لنډ واول + ۱ بې‌غږه توري (CVC) پای ته ورسېږي.', 'کله چې کلمه دوه واولونه څنګ په څنګ ولري.', 'هر کله چې کلمه له شپږو تورو اوږده وي.'],
+          rule: 'کشف شوې قاعده (1-1-1 قاعده): په یوه څپه لرونکې کلمه کې چې په ۱ لنډ واول + ۱ بې‌غږه توري پای ته رسېږي (run, sit, shop)، وروستی توری دوه چنده کړئ!'
+        },
+        fr: {
+          q: 'Quand double-t-on la consonne finale avant d’ajouter -ing ?',
+          opts: ['Quand un mot d’une syllabe se termine par 1 voyelle courte + 1 consonne (CVC).', 'Quand le mot a deux voyelles ensemble.', 'Chaque fois que le mot a plus de six lettres.'],
+          rule: 'Règle découverte (Règle 1-1-1) : Dans un mot d’une syllabe terminé par 1 voyelle courte + 1 consonne (run, sit, shop), double la consonne finale avant -ing !'
+        },
+        pt: {
+          q: 'Quando dobramos a consoante final antes de adicionar -ing?',
+          opts: ['Quando uma palavra de 1 sílaba termina em 1 vogal curta + 1 consoante (CVC).', 'Quando a palavra tem duas vogais juntas.', 'Sempre que a palavra tiver mais de seis letras.'],
+          rule: 'Regra descoberta (Regra 1-1-1): Em palavras de 1 sílaba terminadas em 1 vogal curta + 1 consoante (run, sit, shop), dobre a consoante final antes de -ing!'
+        },
+        tl: {
+          q: 'Kailan dinodoble ang huling katinig bago magdagdag ng -ing?',
+          opts: ['Kapag ang salitang 1-pantig ay nagtatapos sa 1 maikling patinig + 1 katinig (CVC).', 'Kapag may dalawang patinig na magkasunod.', 'Tuwing may higit sa anim na letra ang salita.'],
+          rule: 'Natuklasang Tuntunin (1-1-1 Rule): Sa salitang 1-pantig na nagtatapos sa 1 maikling patinig + 1 katinig (run, sit, shop), doblehin ang huling katinig bago ang -ing!'
+        },
+        ko: {
+          q: '-ing를 붙이기 전에 언제 끝 자음을 두 번 겹쳐 쓰나요?',
+          opts: ['1음절 기본 단어가 단모음 1개 + 자음 1개(CVC)로 끝날 때.', '기본 단어에 모음이 두 개 나란히 있을 때.', '단어가 여섯 글자보다 길 때마다.'],
+          rule: '발견한 규칙 (1-1-1 규칙): 단모음 1개 + 자음 1개로 끝나는 1음절 단어(run, sit, shop)는 -ing 앞에 끝 자음을 두 번 씁니다!'
+        }
+      },
+      io3: {
+        es: {
+          q: '¿Qué pasa con la "e" muda cuando añades un sufijo vocálico como "-ing"?',
+          opts: ['Se elimina la "e" muda antes de añadir "-ing".', 'Se duplica la "e" antes de añadir "-ing".', 'Se cambia la "e" por "y".'],
+          rule: 'Regla descubierta: Elimina la "e" muda final antes de añadir un sufijo que empiece con vocal como -ing o -ed (write → writing, use → using).'
+        },
+        ar: {
+          q: 'ماذا يحدث لحرف "e" الصامت عند إضافة لاحقة تبدأ بحرف علة مثل "-ing"؟',
+          opts: ['نحذف حرف "e" الصامت قبل إضافة "-ing".', 'نضاعف حرف "e" قبل إضافة "-ing".', 'نستبدل "e" بحرف "y".'],
+          rule: 'القاعدة المكتشفة: احذف حرف "e" الصامت في النهاية قبل إضافة لاحقة تبدأ بحرف علة مثل -ing أو -ed (write → writing, use → using).'
+        },
+        zh: {
+          q: '加上以元音开头的后缀（如“-ing”）时，词尾不发音的“e”怎么办？',
+          opts: ['先去掉不发音的“e”，再加“-ing”。', '在加“-ing”前双写“e”。', '把“e”改成“y”。'],
+          rule: '发现的规律：在加 -ing 或 -ed 等元音开头的后缀前，去掉词尾不发音的“e”（write → writing，use → using）。'
+        },
+        uk: {
+          q: 'Що відбувається з німою «e», коли ви додаєте голосний суфікс, як-от «-ing»?',
+          opts: ['Німа «e» відкидається перед додаванням «-ing».', '«e» подвоюється перед додаванням «-ing».', '«e» змінюється на «y».'],
+          rule: 'Відкрите правило: Відкидайте німу кінцеву «e» перед суфіксом, що починається з голосної, як-от -ing чи -ed (write → writing, use → using).'
+        },
+        vi: {
+          q: 'Chuyện gì xảy ra với chữ "e" câm khi thêm hậu tố bắt đầu bằng nguyên âm như "-ing"?',
+          opts: ['Bỏ chữ "e" câm trước khi thêm "-ing".', 'Gấp đôi chữ "e" trước khi thêm "-ing".', 'Đổi "e" thành "y".'],
+          rule: 'Quy tắc khám phá: Bỏ chữ "e" câm ở cuối trước khi thêm hậu tố bắt đầu bằng nguyên âm như -ing hoặc -ed (write → writing, use → using).'
+        },
+        prs: {
+          q: 'وقتی پسوند صدادار مانند «-ing» اضافه می‌کنید، حرف «e» خاموش چه می‌شود؟',
+          opts: ['حرف «e» خاموش را قبل از افزودن «-ing» حذف کنید.', 'حرف «e» را قبل از افزودن «-ing» دوچند کنید.', '«e» را به «y» تغییر دهید.'],
+          rule: 'قاعده کشف‌شده: حرف «e» خاموش پایانی را قبل از افزودن پسوندی که با مصوت شروع می‌شود مانند -ing یا -ed حذف کنید (write → writing, use → using).'
+        },
+        ps: {
+          q: 'کله چې د «-ing» په څېر واول روستاړی زیاتوئ، غلی «e» څه کېږي؟',
+          opts: ['د «-ing» له زیاتولو مخکې غلی «e» لرې کړئ.', 'د «-ing» له زیاتولو مخکې «e» دوه چنده کړئ.', '«e» په «y» بدل کړئ.'],
+          rule: 'کشف شوې قاعده: د -ing یا -ed په څېر واول روستاړي له زیاتولو مخکې په پای کې غلی «e» وغورځوئ (write → writing, use → using).'
+        },
+        fr: {
+          q: 'Qu’arrive-t-il au « e » muet lorsqu’on ajoute un suffixe vocalique comme « -ing » ?',
+          opts: ['On supprime le « e » muet avant d’ajouter « -ing ».', 'On double le « e » avant d’ajouter « -ing ».', 'On change le « e » en « y ».'],
+          rule: 'Règle découverte : Supprime le « e » muet final avant d’ajouter un suffixe commençant par une voyelle comme -ing ou -ed (write → writing, use → using).'
+        },
+        pt: {
+          q: 'O que acontece com o "e" mudo quando você adiciona um sufixo vocálico como "-ing"?',
+          opts: ['Retira-se o "e" mudo antes de adicionar "-ing".', 'Dobra-se o "e" antes de adicionar "-ing".', 'Muda-se o "e" para "y".'],
+          rule: 'Regra descoberta: Retire o "e" mudo final antes de adicionar um sufixo iniciado por vogal como -ing ou -ed (write → writing, use → using).'
+        },
+        tl: {
+          q: 'Ano ang nangyayari sa tahimik na "e" kapag nagdagdag ng panlaping patinig tulad ng "-ing"?',
+          opts: ['Alisin ang tahimik na "e" bago idagdag ang "-ing".', 'Doblehin ang "e" bago idagdag ang "-ing".', 'Palitan ang "e" ng "y".'],
+          rule: 'Natuklasang Tuntunin: Alisin ang tahimik na "e" sa dulo bago magdagdag ng panlaping nagsisimula sa patinig tulad ng -ing o -ed (write → writing, use → using).'
+        },
+        ko: {
+          q: '"-ing" 같은 모음 접미사를 붙일 때 묵음 "e"는 어떻게 되나요?',
+          opts: ['"-ing"를 붙이기 전에 묵음 "e"를 뺍니다.', '"-ing"를 붙이기 전에 "e"를 두 번 씁니다.', '"e"를 "y"로 바꿉니다.'],
+          rule: '발견한 규칙: -ing나 -ed처럼 모음으로 시작하는 접미사를 붙이기 전에는 끝의 묵음 "e"를 뺍니다 (write → writing, use → using).'
+        }
+      },
+      io4: {
+        es: {
+          q: '¿Cuándo se pronuncia "-ed" como una sílaba separada (/id/)?',
+          opts: ['Solo cuando el verbo base termina en la letra "t" o "d".', 'En todos los verbos en pasado.', 'Solo cuando el verbo empieza con vocal.'],
+          rule: 'Regla descubierta: "-ed" añade una sílaba (/id/) SOLO después de "t" o "d" (want → wanted, need → needed). Después de otros sonidos se une como /t/ o /d/ (walked, called).'
+        },
+        ar: {
+          q: 'متى تُنطق "-ed" كمقطع صوتي منفصل (/id/)؟',
+          opts: ['فقط عندما ينتهي الفعل الأساسي بحرف "t" أو "d".', 'في كل أفعال الماضي.', 'فقط عندما يبدأ الفعل بحرف علة.'],
+          rule: 'القاعدة المكتشفة: تضيف "-ed" مقطعاً صوتياً (/id/) فقط بعد "t" أو "d" (want → wanted, need → needed). وبعد الأصوات الأخرى تندمج كـ /t/ أو /d/ (walked, called).'
+        },
+        zh: {
+          q: '什么时候“-ed”要单独读成一个音节（/id/）？',
+          opts: ['只有当原形动词以字母“t”或“d”结尾时。', '在所有过去式动词中。', '只有当动词以元音开头时。'],
+          rule: '发现的规律：只有在“t”或“d”后面，“-ed”才多读一个音节 /id/（want → wanted，need → needed）。在其他音后面只轻读 /t/ 或 /d/（walked，called）！'
+        },
+        uk: {
+          q: 'Коли «-ed» вимовляється як окремий склад (/id/)?',
+          opts: ['Лише тоді, коли початкове дієслово закінчується на літеру «t» або «d».', 'У кожному дієслові минулого часу.', 'Лише коли дієслово починається з голосної.'],
+          rule: 'Відкрите правило: «-ed» додає склад (/id/) ЛИШЕ після «t» або «d» (want → wanted, need → needed). Після інших звуків воно зливається як /t/ або /d/ (walked, called)!'
+        },
+        vi: {
+          q: 'Khi nào "-ed" được phát âm thành một âm tiết riêng (/id/)?',
+          opts: ['Chỉ khi động từ gốc kết thúc bằng chữ "t" hoặc "d".', 'Trong mọi động từ thì quá khứ.', 'Chỉ khi động từ bắt đầu bằng nguyên âm.'],
+          rule: 'Quy tắc khám phá: "-ed" thêm một âm tiết (/id/) CHỈ sau "t" hoặc "d" (want → wanted, need → needed). Sau các âm khác, nó nối thành /t/ hoặc /d/ (walked, called)!'
+        },
+        prs: {
+          q: 'چه وقت «-ed» به صورت یک هجای جداگانه (/id/) تلفظ می‌شود؟',
+          opts: ['فقط وقتی فعل اصلی به حرف «t» یا «d» ختم شود.', 'در همه افعال زمان گذشته.', 'فقط وقتی فعل با حرف صدادار شروع شود.'],
+          rule: 'قاعده کشف‌شده: «-ed» فقط بعد از «t» یا «d» یک هجا (/id/) اضافه می‌کند (want → wanted, need → needed). بعد از صداهای دیگر به صورت /t/ یا /d/ تلفظ می‌شود (walked, called)!'
+        },
+        ps: {
+          q: 'کله «-ed» د یوې جلا څپې (/id/) په توګه تلفظ کېږي؟',
+          opts: ['یوازې هغه وخت چې اصلي فعل په «t» یا «d» توري پای ته ورسېږي.', 'په ټولو تېرو فعلونو کې.', 'یوازې هغه وخت چې فعل په واول پیل شي.'],
+          rule: 'کشف شوې قاعده: «-ed» یوازې له «t» یا «d» وروسته یوه څپه (/id/) زیاتوي (want → wanted, need → needed). له نورو غږونو وروسته د /t/ یا /d/ په توګه لوستل کېږي (walked, called)!'
+        },
+        fr: {
+          q: 'Quand « -ed » se prononce-t-il comme une syllabe séparée (/id/) ?',
+          opts: ['Seulement quand le verbe de base se termine par « t » ou « d ».', 'Dans tous les verbes au passé.', 'Seulement quand le verbe commence par une voyelle.'],
+          rule: 'Règle découverte : « -ed » ajoute une syllabe (/id/) UNIQUEMENT après « t » ou « d » (want → wanted, need → needed). Après les autres sons, il se fond en /t/ ou /d/ (walked, called) !'
+        },
+        pt: {
+          q: 'Quando "-ed" é pronunciado como uma sílaba separada (/id/)?',
+          opts: ['Apenas quando o verbo base termina na letra "t" ou "d".', 'Em todos os verbos no passado.', 'Apenas quando o verbo começa com vogal.'],
+          rule: 'Regra descoberta: "-ed" adiciona uma sílaba (/id/) APENAS após "t" ou "d" (want → wanted, need → needed). Após outros sons, junta-se como /t/ ou /d/ (walked, called)!'
+        },
+        tl: {
+          q: 'Kailan binibigkas ang "-ed" bilang hiwalay na pantig (/id/)?',
+          opts: ['Kapag ang salitang-ugat na pandiwa ay nagtatapos lamang sa letrang "t" o "d".', 'Sa lahat ng pandiwang pangnagdaan.', 'Kapag nagsisimula lamang sa patinig ang pandiwa.'],
+          rule: 'Natuklasang Tuntunin: Nagdaragdag ng pantig (/id/) ang "-ed" pagkatapos LAMANG ng "t" o "d" (want → wanted, need → needed). Pagkatapos ng ibang tunog, ito ay /t/ o /d/ (walked, called)!'
+        },
+        ko: {
+          q: '언제 "-ed"가 별도의 음절(/id/)로 발음되나요?',
+          opts: ['동사 원형이 글자 "t" 또는 "d"로 끝날 때만.', '모든 과거형 동사에서.', '동사가 모음으로 시작할 때만.'],
+          rule: '발견한 규칙: "-ed"는 "t"나 "d" 뒤에서만 한 음절(/id/)이 추가됩니다 (want → wanted, need → needed). 나머지 소리 뒤에서는 /t/나 /d/로 이어집니다 (walked, called)!'
+        }
+      },
+      io5: {
+        es: {
+          q: '¿Cuándo se cambia la "y" por "i" y se añade "-es"?',
+          opts: ['Cuando una consonante va justo antes de la "y" (city → cities).', 'Cuando una vocal va justo antes de la "y" (day → days).', 'En todas las palabras que terminan en "y".'],
+          rule: 'Regla descubierta: Consonante + y cambia a "-ies" (city → cities, family → families). Vocal + y simplemente añade "-s" (day → days, key → keys).'
+        },
+        ar: {
+          q: 'متى نغيّر حرف "y" إلى "i" ونضيف "-es"؟',
+          opts: ['عندما يسبق حرف "y" حرف ساكن مباشرة (city → cities).', 'عندما يسبق حرف "y" حرف علة مباشرة (day → days).', 'في كل كلمة تنتهي بحرف "y".'],
+          rule: 'القاعدة المكتشفة: حرف ساكن + y يتحول إلى "-ies" (city → cities, family → families). حرف علة + y يضيف "-s" فقط (day → days, key → keys).'
+        },
+        zh: {
+          q: '什么时候把“y”变成“i”再加“-es”？',
+          opts: ['当“y”前面紧挨着辅音字母时（city → cities）。', '当“y”前面紧挨着元音字母时（day → days）。', '所有以“y”结尾的单词。'],
+          rule: '发现的规律：辅音 + y 变 y 为 i 加“-es”（city → cities，family → families）；元音 + y 直接加“-s”（day → days，key → keys）！'
+        },
+        uk: {
+          q: 'Коли «y» змінюється на «i» та додається «-es»?',
+          opts: ['Коли перед «y» стоїть приголосна (city → cities).', 'Коли перед «y» стоїть голосна (day → days).', 'У кожному слові на «y».'],
+          rule: 'Відкрите правило: Приголосна + y змінюється на «-ies» (city → cities, family → families). Голосна + y просто додає «-s» (day → days, key → keys)!'
+        },
+        vi: {
+          q: 'Khi nào đổi "y" thành "i" rồi thêm "-es"?',
+          opts: ['Khi có một phụ âm đứng ngay trước "y" (city → cities).', 'Khi có một nguyên âm đứng ngay trước "y" (day → days).', 'Trong mọi từ kết thúc bằng "y".'],
+          rule: 'Quy tắc khám phá: Phụ âm + y đổi thành "-ies" (city → cities, family → families). Nguyên âm + y chỉ cần thêm "-s" (day → days, key → keys)!'
+        },
+        prs: {
+          q: 'چه وقت «y» را به «i» تغییر می‌دهیم و «-es» اضافه می‌کنیم؟',
+          opts: ['وقتی درست قبل از «y» یک حرف بی‌صدا بیاید (city → cities).', 'وقتی درست قبل از «y» یک حرف صدادار بیاید (day → days).', 'در هر کلمه‌ای که به «y» ختم شود.'],
+          rule: 'قاعده کشف‌شده: حرف بی‌صدا + y به «-ies» تبدیل می‌شود (city → cities, family → families). حرف صدادار + y فقط «-s» می‌گیرد (day → days, key → keys)!'
+        },
+        ps: {
+          q: 'کله «y» په «i» بدلوو او «-es» ورزیاتوو؟',
+          opts: ['کله چې له «y» سمدستي مخکې بې‌غږه توری راشي (city → cities).', 'کله چې له «y» سمدستي مخکې واول توری راشي (day → days).', 'په هره کلمه کې چې په «y» پای ته رسېږي.'],
+          rule: 'کشف شوې قاعده: بې‌غږه توری + y په «-ies» بدلېږي (city → cities, family → families). واول + y یوازې «-s» اخلي (day → days, key → keys)!'
+        },
+        fr: {
+          q: 'Quand change-t-on « y » en « i » pour ajouter « -es » ?',
+          opts: ['Quand une consonne se trouve juste avant le « y » (city → cities).', 'Quand une voyelle se trouve juste avant le « y » (day → days).', 'Dans tous les mots se terminant par « y ».'],
+          rule: 'Règle découverte : Consonne + y devient « -ies » (city → cities, family → families). Voyelle + y prend simplement « -s » (day → days, key → keys) !'
+        },
+        pt: {
+          q: 'Quando mudamos "y" para "i" e adicionamos "-es"?',
+          opts: ['Quando uma consoante vem logo antes do "y" (city → cities).', 'Quando uma vogal vem logo antes do "y" (day → days).', 'Em toda palavra terminada em "y".'],
+          rule: 'Regra descoberta: Consoante + y muda para "-ies" (city → cities, family → families). Vogal + y apenas ganha "-s" (day → days, key → keys)!'
+        },
+        tl: {
+          q: 'Kailan pinapalitan ang "y" ng "i" at nagdaragdag ng "-es"?',
+          opts: ['Kapag may katinig mismo bago ang "y" (city → cities).', 'Kapag may patinig mismo bago ang "y" (day → days).', 'Sa bawat salitang nagtatapos sa "y".'],
+          rule: 'Natuklasang Tuntunin: Katinig + y ay nagiging "-ies" (city → cities, family → families). Patinig + y ay nagdaragdag lamang ng "-s" (day → days, key → keys)!'
+        },
+        ko: {
+          q: '언제 "y"를 "i"로 바꾸고 "-es"를 붙이나요?',
+          opts: ['"y" 바로 앞에 자음이 올 때 (city → cities).', '"y" 바로 앞에 모음이 올 때 (day → days).', '"y"로 끝나는 모든 단어에서.'],
+          rule: '발견한 규칙: 자음 + y는 "-ies"로 바뀌고 (city → cities, family → families), 모음 + y는 "-s"만 붙입니다 (day → days, key → keys)!'
+        }
+      },
+      io6: {
+        es: {
+          q: '¿Qué vocales suelen indicar un sonido suave /j/ para la "g"?',
+          opts: ['e, i o y (gym, giant, page).', 'a, o o u (game, go, gum).', 'Solo las vocales dobles.'],
+          rule: 'Regla descubierta: Al igual que la "c", la letra "g" suele suavizarse a /j/ antes de e, i o y (page, giant, gym) y mantiene su sonido fuerte /g/ antes de a, o o u (game, go, gum).'
+        },
+        ar: {
+          q: 'ما حروف العلة التي تشير عادةً إلى صوت /j/ ناعم لحرف "g"؟',
+          opts: ['e أو i أو y (gym, giant, page).', 'a أو o أو u (game, go, gum).', 'حروف العلة المزدوجة فقط.'],
+          rule: 'القاعدة المكتشفة: تماماً مثل "c"، يلين حرف "g" عادةً إلى /j/ قبل e أو i أو y (page, giant, gym) ويبقى قوياً /g/ قبل a أو o أو u (game, go, gum).'
+        },
+        zh: {
+          q: '哪些字母通常提示“g”发软音 /j/？',
+          opts: ['e、i 或 y（gym，giant，page）。', 'a、o 或 u（game，go，gum）。', '只有双元音。'],
+          rule: '发现的规律：和“c”一样，字母“g”在 e、i 或 y 前通常软化为 /j/（page，giant，gym），在 a、o 或 u 前保持硬音 /g/（game，go，gum）！'
+        },
+        uk: {
+          q: 'Які голосні зазвичай вказують на м’який звук /j/ для літери «g»?',
+          opts: ['e, i або y (gym, giant, page).', 'a, o або u (game, go, gum).', 'Лише подвійні голосні.'],
+          rule: 'Відкрите правило: Як і «c», літера «g» зазвичай пом’якшується до /j/ перед e, i або y (page, giant, gym) і залишається твердою /g/ перед a, o або u (game, go, gum)!'
+        },
+        vi: {
+          q: 'Những chữ cái nào thường báo hiệu âm mềm /j/ cho chữ "g"?',
+          opts: ['e, i hoặc y (gym, giant, page).', 'a, o hoặc u (game, go, gum).', 'Chỉ các nguyên âm đôi.'],
+          rule: 'Quy tắc khám phá: Giống như "c", chữ "g" thường đọc mềm là /j/ trước e, i hoặc y (page, giant, gym) và giữ âm cứng /g/ trước a, o hoặc u (game, go, gum)!'
+        },
+        prs: {
+          q: 'کدام حروف معمولاً نشانه صدای نرم /j/ برای حرف «g» هستند؟',
+          opts: ['e، i یا y (gym, giant, page).', 'a، o یا u (game, go, gum).', 'فقط مصوت‌های دوتایی.'],
+          rule: 'قاعده کشف‌شده: درست مانند «c»، حرف «g» معمولاً قبل از e، i یا y نرم شده و /j/ تلفظ می‌شود (page, giant, gym) و قبل از a، o یا u سخت /g/ می‌ماند (game, go, gum)!'
+        },
+        ps: {
+          q: 'کوم توري معمولا د «g» لپاره د نرم /j/ غږ نښه وي؟',
+          opts: ['e، i یا y (gym, giant, page).', 'a، o یا u (game, go, gum).', 'یوازې غبرګ واولونه.'],
+          rule: 'کشف شوې قاعده: لکه «c»، د «g» توری هم معمولا له e، i یا y مخکې نرم /j/ غږ کوي (page, giant, gym) او له a، o یا u مخکې کلک /g/ پاتې کېږي (game, go, gum)!'
+        },
+        fr: {
+          q: 'Quelles voyelles indiquent généralement un son doux /j/ pour le « g » ?',
+          opts: ['e, i ou y (gym, giant, page).', 'a, o ou u (game, go, gum).', 'Uniquement les doubles voyelles.'],
+          rule: 'Règle découverte : Tout comme le « c », la lettre « g » s’adoucit en /j/ devant e, i ou y (page, giant, gym) et reste dure /g/ devant a, o ou u (game, go, gum) !'
+        },
+        pt: {
+          q: 'Quais vogais geralmente sinalizam um som suave /j/ para o "g"?',
+          opts: ['e, i ou y (gym, giant, page).', 'a, o ou u (game, go, gum).', 'Apenas vogais duplas.'],
+          rule: 'Regra descoberta: Assim como o "c", a letra "g" geralmente suaviza para /j/ antes de e, i ou y (page, giant, gym) e permanece forte /g/ antes de a, o ou u (game, go, gum)!'
+        },
+        tl: {
+          q: 'Aling mga patinig ang karaniwang hudyat ng malambot na tunog /j/ para sa "g"?',
+          opts: ['e, i, o y (gym, giant, page).', 'a, o, o u (game, go, gum).', 'Mga dobleng patinig lamang.'],
+          rule: 'Natuklasang Tuntunin: Tulad ng "c", ang titik "g" ay karaniwang nagiging /j/ bago ang e, i, o y (page, giant, gym) at nananatiling /g/ bago ang a, o, o u (game, go, gum)!'
+        },
+        ko: {
+          q: '어떤 모음이 보통 "g"를 부드러운 /j/ 소리로 나게 하나요?',
+          opts: ['e, i 또는 y (gym, giant, page).', 'a, o 또는 u (game, go, gum).', '이중 모음만.'],
+          rule: '발견한 규칙: "c"와 마찬가지로 "g"도 보통 e, i, y 앞에서 부드러운 /j/ 소리(page, giant, gym), a, o, u 앞에서 강한 /g/ 소리(game, go, gum)가 납니다!'
+        }
+      }
+    };
+
+    // Web Speech API Pronunciation Engine with en-US selection & resume safeguard
+    var enVoice = null;
+    function pickVoice() {
+      if (!('speechSynthesis' in window)) return;
+      var vs = window.speechSynthesis.getVoices() || [];
+      enVoice = vs.find(function(v) { return v.lang === 'en-US'; }) ||
+                vs.find(function(v) { return v.lang && v.lang.indexOf('en') === 0; }) || null;
+    }
+    if ('speechSynthesis' in window) {
+      pickVoice();
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function say(txt, el) {
+      if (el) {
+        el.classList.add('speaking-pulse');
+        setTimeout(function() { el.classList.remove('speaking-pulse'); }, 450);
+      }
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        var u = new SpeechSynthesisUtterance(txt);
+        if (enVoice) u.voice = enVoice;
+        u.lang = 'en-US';
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // Complete Curriculum Cases for Kids (K-4) and Older (5+)
+    var CASES = {
+      kids: [
+        {
+          id: 'ik1', lbl: 'Silent e', title: 'Case 1: The Silent Letter at the End',
+          prompt: 'Tap each word to listen. Compare Group A and Group B!',
+          gA: 'Group A (Short Vowel)', gB: 'Group B (Long Vowel)',
+          cluesA: [{w:'cap',e:'🧢'},{w:'kit',e:'🧰'},{w:'hop',e:'🐇'},{w:'tub',e:'🛁'}],
+          cluesB: [{w:'cape',e:'🦸'},{w:'kite',e:'🪁'},{w:'hope',e:'🌟'},{w:'tube',e:'🧪'}],
+          sort: [{w:'tap',e:'🚰',g:'A'},{w:'tape',e:'📼',g:'B'},{w:'pin',e:'📌',g:'A'},{w:'pine',e:'🌲',g:'B'}],
+          q: 'What does a silent "e" at the end of a word do?',
+          opts: [
+            'It makes the first vowel say its long name (like cape and kite).',
+            'It makes the word sound louder at the end.',
+            'It turns every vowel into an "o" sound.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: Silent final "e" jumps over one consonant and makes the first vowel say its long sound (cap → cape, kit → kite)!'
+        },
+        {
+          id: 'ik2', lbl: 'c vs. ck', title: 'Case 2: Ending /k/ Sound (c vs. ck)',
+          prompt: 'Listen to the /k/ sound. Where does "ck" appear?',
+          gA: 'Group A (Starts with /k/)', gB: 'Group B (Ends with /k/)',
+          cluesA: [{w:'cat',e:'🐱'},{w:'cup',e:'🥤'},{w:'cap',e:'🧢'},{w:'cab',e:'🚕'}],
+          cluesB: [{w:'duck',e:'🦆'},{w:'sock',e:'🧦'},{w:'lock',e:'🔒'},{w:'back',e:'🔙'}],
+          sort: [{w:'cut',e:'✂️',g:'A'},{w:'kick',e:'⚽',g:'B'},{w:'can',e:'🥫',g:'A'},{w:'neck',e:'🦒',g:'B'}],
+          q: 'When do we spell the /k/ sound with "ck"?',
+          opts: [
+            'At the very beginning of a word.',
+            'Right after a short vowel at the end of a one-syllable word.',
+            'Only in animal names.'
+          ],
+          ans: 1,
+          rule: 'Rule Discovered: Use "ck" right after a single short vowel at the end of a short word (duck, sock, kick)!'
+        },
+        {
+          id: 'ik3', lbl: 'Plural -s/-es', title: 'Case 3: One vs. More Than One (-s vs. -es)',
+          prompt: 'Look at the endings in Group A and Group B. Why do some words add -es?',
+          gA: 'Group A (+ s)', gB: 'Group B (+ es)',
+          cluesA: [{w:'dogs',e:'🐶'},{w:'cats',e:'🐱'},{w:'hats',e:'🎩'},{w:'cups',e:'🥤'}],
+          cluesB: [{w:'buses',e:'🚌'},{w:'boxes',e:'📦'},{w:'dishes',e:'🍽️'},{w:'watches',e:'⌚'}],
+          sort: [{w:'beds',e:'🛏️',g:'A'},{w:'wishes',e:'🌠',g:'B'},{w:'pens',e:'🖊️',g:'A'},{w:'foxes',e:'🦊',g:'B'}],
+          q: 'Which words need "-es" instead of just "-s"?',
+          opts: [
+            'Words ending in hissing or buzzing sounds: s, x, z, ch, or sh.',
+            'Words that are longer than five letters.',
+            'Words that start with a vowel.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: Add "-es" (and an extra syllable!) when a word ends in s, x, z, ch, or sh (bus → buses, box → boxes).'
+        },
+        {
+          id: 'ik4', lbl: 'ai vs. ay', title: 'Case 4: Long /a/ Teams (ai vs. ay)',
+          prompt: 'Both teams say long /a/. Look at where each team sits in the word!',
+          gA: 'Group A (ai)', gB: 'Group B (ay)',
+          cluesA: [{w:'rain',e:'🌧️'},{w:'train',e:'🚆'},{w:'tail',e:'🐕'},{w:'mail',e:'✉️'}],
+          cluesB: [{w:'day',e:'☀️'},{w:'play',e:'🛝'},{w:'say',e:'💬'},{w:'tray',e:'🍽️'}],
+          sort: [{w:'pail',e:'🪣',g:'A'},{w:'stay',e:'🛑',g:'B'},{w:'snail',e:'🐌',g:'A'},{w:'hay',e:'🌾',g:'B'}],
+          q: 'Where do "ai" and "ay" go in a word?',
+          opts: [
+            '"ai" goes in the middle of a word; "ay" goes at the end.',
+            '"ay" goes at the start; "ai" goes at the end.',
+            'They can never be used in short words.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: Use "ai" inside a word before a consonant (rain, train) and "ay" at the end of a word (day, play)!'
+        },
+        {
+          id: 'ik5', lbl: 'FLOSS Rule', title: 'Case 5: Double Letters at the End (ff, ll, ss)',
+          prompt: 'Look at the final letters in Group B. Why are they doubled?',
+          gA: 'Group A (Single End)', gB: 'Group B (Double End)',
+          cluesA: [{w:'hat',e:'🎩'},{w:'bed',e:'🛏️'},{w:'pig',e:'🐷'},{w:'sun',e:'🌞'}],
+          cluesB: [{w:'bell',e:'🔔'},{w:'miss',e:'💌'},{w:'off',e:'📴'},{w:'hill',e:'⛰️'}],
+          sort: [{w:'map',e:'🗺️',g:'A'},{w:'grass',e:'🌱',g:'B'},{w:'dog',e:'🐶',g:'A'},{w:'puff',e:'💨',g:'B'}],
+          q: 'When do f, l, and s double at the end of a short word?',
+          opts: [
+            'Right after one short vowel in a one-syllable word.',
+            'Whenever the word starts with a capital letter.',
+            'Only after long vowels.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered (The FLOSS Rule): Double f, l, s (and often z) right after a single short vowel in a 1-syllable word (bell, miss, off)!'
+        },
+        {
+          id: 'ik6', lbl: 'Hard/Soft c', title: 'Case 6: Two Sounds of Letter "c"',
+          prompt: 'Listen carefully to the first sound of every word!',
+          gA: 'Group A (/k/ Sound)', gB: 'Group B (/s/ Sound)',
+          cluesA: [{w:'cat',e:'🐱'},{w:'cot',e:'🛏️'},{w:'cup',e:'🥤'},{w:'corn',e:'🌽'}],
+          cluesB: [{w:'city',e:'🏙️'},{w:'cent',e:'🪙'},{w:'circle',e:'⭕'},{w:'cereal',e:'🥣'}],
+          sort: [{w:'cake',e:'🎂',g:'A'},{w:'cell',e:'📱',g:'B'},{w:'cold',e:'🧊',g:'A'},{w:'pencil',e:'✏️',g:'B'}],
+          q: 'When does the letter "c" make a soft /s/ sound?',
+          opts: [
+            'When "c" is followed by e, i, or y.',
+            'When "c" is followed by a, o, or u.',
+            'Only at the end of a sentence.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: "c" says soft /s/ before e, i, or y (city, cent, pencil), and hard /k/ before a, o, or u (cat, cot, cup)!'
+        }
+      ],
+      older: [
+        {
+          id: 'io1', lbl: 'Silent e', title: 'Case 1: VCe Pattern in Everyday Vocabulary',
+          prompt: 'Compare the vowel sounds in Group A and Group B.',
+          gA: 'Group A (Closed Syllable)', gB: 'Group B (VCe Syllable)',
+          cluesA: [{w:'plan',e:'📋'},{w:'kit',e:'🧰'},{w:'not',e:'🚫'},{w:'cut',e:'✂️'}],
+          cluesB: [{w:'plane',e:'✈️'},{w:'kite',e:'🪁'},{w:'note',e:'🗒️'},{w:'cute',e:'🐾'}],
+          sort: [{w:'bit',e:'🤏',g:'A'},{w:'bite',e:'🍎',g:'B'},{w:'hop',e:'🐇',g:'A'},{w:'hope',e:'🌟',g:'B'}],
+          q: 'How does the final "e" change the syllable?',
+          opts: [
+            'It turns a closed short-vowel syllable into a long-vowel VCe syllable.',
+            'It adds an extra pronounced syllable at the end.',
+            'It makes the consonant silent.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: In Vowel-Consonant-e (VCe) words, the silent final "e" signals a long vowel sound (plan → plane, not → note).'
+        },
+        {
+          id: 'io2', lbl: 'Doubling -ing', title: 'Case 2: Adding -ing (Double vs. No Double)',
+          prompt: 'Look at the middle consonant before -ing in Group A and Group B!',
+          gA: 'Group A (Double Consonant)', gB: 'Group B (Single Consonant)',
+          cluesA: [{w:'running',e:'🏃'},{w:'sitting',e:'🪑'},{w:'stopping',e:'🛑'},{w:'planning',e:'📋'}],
+          cluesB: [{w:'reading',e:'📖'},{w:'walking',e:'🚶'},{w:'helping',e:'🤝'},{w:'working',e:'💼'}],
+          sort: [{w:'shopping',e:'🛒',g:'A'},{w:'waiting',e:'⏳',g:'B'},{w:'getting',e:'📥',g:'A'},{w:'cleaning',e:'🧹',g:'B'}],
+          q: 'When do you double the final consonant before adding -ing?',
+          opts: [
+            'When a 1-syllable base word ends in 1 short vowel + 1 consonant (CVC).',
+            'When the base word has two vowels together.',
+            'Whenever the word has more than six letters.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered (1-1-1 Doubling Rule): In a 1-syllable word ending in 1 short vowel + 1 consonant (run, sit, shop), double the final consonant before -ing!'
+        },
+        {
+          id: 'io3', lbl: 'Drop Silent e', title: 'Case 3: Adding -ing to Silent-e Verbs',
+          prompt: 'Compare the base verb with its -ing form in Group B.',
+          gA: 'Group A (Base Verb)', gB: 'Group B (+ ing)',
+          cluesA: [{w:'write',e:'✍️'},{w:'make',e:'🛠️'},{w:'take',e:'🤲'},{w:'drive',e:'🚗'}],
+          cluesB: [{w:'writing',e:'✍️'},{w:'making',e:'🛠️'},{w:'taking',e:'🤲'},{w:'driving',e:'🚗'}],
+          sort: [{w:'live',e:'🏠',g:'A'},{w:'living',e:'🏠',g:'B'},{w:'use',e:'💻',g:'A'},{w:'using',e:'💻',g:'B'}],
+          q: 'What happens to silent "e" when you add a vowel suffix like "-ing"?',
+          opts: [
+            'Drop the silent "e" before adding "-ing".',
+            'Double the "e" before adding "-ing".',
+            'Change "e" to "y".'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: Drop the silent final "e" before adding a suffix starting with a vowel such as -ing or -ed (write → writing, use → using).'
+        },
+        {
+          id: 'io4', lbl: '-ed Sounds', title: 'Case 4: Three Sounds of Past Tense -ed',
+          prompt: 'All these verbs end in "-ed", but listen to the final sound!',
+          gA: 'Group A (Extra Syllable /id/)', gB: 'Group B (No Extra Syllable /t/ or /d/)',
+          cluesA: [{w:'wanted',e:'🙋'},{w:'needed',e:'🆘'},{w:'started',e:'▶️'},{w:'waited',e:'⏳'}],
+          cluesB: [{w:'walked',e:'🚶'},{w:'played',e:'⚽'},{w:'helped',e:'🤝'},{w:'cleaned',e:'🧹'}],
+          sort: [{w:'decided',e:'🤔',g:'A'},{w:'worked',e:'💼',g:'B'},{w:'visited',e:'🏫',g:'A'},{w:'called',e:'📞',g:'B'}],
+          q: 'When is "-ed" pronounced as a separate syllable (/id/)?',
+          opts: [
+            'Only when the base verb ends in the letter "t" or "d".',
+            'In every past-tense verb.',
+            'Only when the verb starts with a vowel.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: "-ed" adds a syllable (/id/) ONLY after "t" or "d" (want → wanted, need → needed). After all other sounds, it blends as /t/ or /d/ (walked, called)!'
+        },
+        {
+          id: 'io5', lbl: 'y → ies', title: 'Case 5: Plurals Ending in -y (-ys vs. -ies)',
+          prompt: 'Look at the letter right BEFORE the "y" in Group A vs. Group B!',
+          gA: 'Group A (Vowel + y → +s)', gB: 'Group B (Consonant + y → -ies)',
+          cluesA: [{w:'days',e:'☀️'},{w:'keys',e:'🔑'},{w:'boys',e:'👦'},{w:'trays',e:'🍽️'}],
+          cluesB: [{w:'cities',e:'🏙️'},{w:'babies',e:'👶'},{w:'stories',e:'📚'},{w:'parties',e:'🎉'}],
+          sort: [{w:'toys',e:'🧸',g:'A'},{w:'countries',e:'🌍',g:'B'},{w:'monkeys',e:'🐒',g:'A'},{w:'families',e:'👨‍👩‍👧',g:'B'}],
+          q: 'When do you change "y" to "i" and add "-es"?',
+          opts: [
+            'When a consonant comes right before the "y" (city → cities).',
+            'When a vowel comes right before the "y" (day → days).',
+            'In every word ending in "y".'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: Consonant + y changes to "-ies" (city → cities, family → families). Vowel + y simply adds "-s" (day → days, key → keys)!'
+        },
+        {
+          id: 'io6', lbl: 'Hard/Soft g', title: 'Case 6: Hard /g/ vs. Soft /j/ (Letter "g")',
+          prompt: 'Listen to the "g" sound in Group A and Group B.',
+          gA: 'Group A (Hard /g/)', gB: 'Group B (Soft /j/)',
+          cluesA: [{w:'game',e:'🎮'},{w:'go',e:'🚦'},{w:'gum',e:'🫧'},{w:'garden',e:'🌻'}],
+          cluesB: [{w:'gym',e:'🏋️'},{w:'giant',e:'🗿'},{w:'page',e:'📄'},{w:'giraffe',e:'🦒'}],
+          sort: [{w:'gold',e:'🥇',g:'A'},{w:'gentle',e:'🕊️',g:'B'},{w:'gate',e:'🚪',g:'A'},{w:'orange',e:'🍊',g:'B'}],
+          q: 'Which vowels usually signal a soft /j/ sound for "g"?',
+          opts: [
+            'e, i, or y (gym, giant, page).',
+            'a, o, or u (game, go, gum).',
+            'Only double vowels.'
+          ],
+          ans: 0,
+          rule: 'Rule Discovered: Just like "c", the letter "g" usually softens to /j/ before e, i, or y (page, giant, gym) and stays hard /g/ before a, o, or u (game, go, gum)!'
+        }
+      ]
+    };
+
+    // Application State & LocalStorage Persistence
+    var st = { level: 'kids', lang: 'en', c: 0, selected: null, placedA: [], placedB: [], solved: [], name: '' };
+    try {
+      var sv = JSON.parse(localStorage.getItem('ell_inductive_phonics_v1') || '{}');
+      if (Array.isArray(sv.solved)) st.solved = sv.solved;
+      if (typeof sv.name === 'string') st.name = sv.name;
+    } catch (e) {}
+
+    // URL Parameter Overrides (?level=older&lang=es)
+    var qp = new URLSearchParams(location.search);
+    if (qp.get('level') === 'older') st.level = 'older';
+    if (qp.get('lang') && UI_TEXT[qp.get('lang')]) st.lang = qp.get('lang');
+
+    function save() {
+      try {
+        localStorage.setItem('ell_inductive_phonics_v1', JSON.stringify({ solved: st.solved, name: st.name }));
+      } catch (e) {}
+    }
+
+    function toast(m) {
+      var el = document.getElementById('toast');
+      el.textContent = m;
+      el.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(function() { el.classList.add('hidden'); }, 2700);
+    }
+
+    function findCaseLabelById(id) {
+      var all = CASES.kids.concat(CASES.older);
+      var match = all.find(function(item) { return item.id === id; });
+      return match ? match.title : id;
+    }
+
+    function render() {
+      var t = UI_TEXT[st.lang] || UI_TEXT.en;
+      document.body.className = 'min-h-screen ' + (st.level === 'kids' ? 'level-kids' : '');
+      document.documentElement.dir = ['ar', 'prs', 'ps'].indexOf(st.lang) > -1 ? 'rtl' : 'ltr';
+      document.getElementById('langSelect').value = st.lang;
+
+      // Update localized UI labels
+      document.getElementById('uiChooseCase').textContent = t.choose;
+      document.getElementById('uiStep1Badge').textContent = t.step1;
+      document.getElementById('uiStep2Badge').textContent = t.step2;
+      document.getElementById('uiSortHeading').textContent = t.sortHead;
+      document.getElementById('uiTapDropA').textContent = t.tapDrop;
+      document.getElementById('uiTapDropB').textContent = t.tapDrop;
+      document.getElementById('uiStep3Badge').textContent = t.step3;
+      document.getElementById('uiReportBtn').textContent = t.report;
+      document.getElementById('badgeCount').textContent = st.solved.length;
+
+      // Age toggle active state
+      document.getElementById('btnKids').className = st.level === 'kids'
+        ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-800 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('btnOlder').className = st.level === 'older'
+        ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-800 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+
+      var list = CASES[st.level];
+      var cs = list[st.c] || list[0];
+      document.getElementById('caseBadge').textContent = 'Case ' + (st.c + 1) + ' of ' + list.length;
+      document.getElementById('caseTitle').textContent = cs.title;
+      document.getElementById('casePrompt').textContent = cs.prompt;
+      document.getElementById('groupALabel').textContent = cs.gA;
+      document.getElementById('groupBLabel').textContent = cs.gB;
+      document.getElementById('bucketATitle').textContent = 'Put in ' + cs.gA;
+      document.getElementById('bucketBTitle').textContent = 'Put in ' + cs.gB;
+
+      // Render Case Selector Tabs
+      var tabs = document.getElementById('caseTabs');
+      tabs.innerHTML = '';
+      list.forEach(function(item, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-2 rounded-2xl border text-left transition ' + (i === st.c
+          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+          : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800');
+        b.innerHTML = '<div class="text-[11px] font-bold opacity-80">' + (st.solved.indexOf(item.id) > -1 ? '🔍 Solved' : 'Case ' + (i + 1)) + '</div><div class="text-xs sm:text-sm font-extrabold truncate">' + item.lbl + '</div>';
+        b.onclick = function() {
+          st.c = i;
+          st.selected = null;
+          st.placedA = [];
+          st.placedB = [];
+          render();
+        };
+        tabs.appendChild(b);
+      });
+
+      // Render Step 1 Clue Buttons
+      function fillClues(id, arr, ring) {
+        var el = document.getElementById(id);
+        el.innerHTML = '';
+        arr.forEach(function(item) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'word-chip bg-white border ' + ring + ' rounded-xl px-3 py-2.5 font-extrabold text-sm sm:text-base flex items-center justify-between shadow-2xs';
+          b.innerHTML = '<span>' + item.e + ' ' + item.w + '</span><span class="text-xs opacity-70">🔊</span>';
+          b.onclick = function() { say(item.w, b); };
+          el.appendChild(b);
+        });
+      }
+      fillClues('groupAClues', cs.cluesA, 'border-teal-300 text-teal-950');
+      fillClues('groupBClues', cs.cluesB, 'border-amber-300 text-amber-950');
+
+      // Render Step 2 Mystery Deck (Supports both HTML5 Drag-and-Drop and Tap-to-Select)
+      var deck = document.getElementById('mysteryDeck');
+      deck.innerHTML = '';
+      var remaining = cs.sort.filter(function(item) {
+        return st.placedA.indexOf(item.w) === -1 && st.placedB.indexOf(item.w) === -1;
+      });
+      if (remaining.length === 0) {
+        deck.innerHTML = '<span class="text-sm font-extrabold text-emerald-700 self-center">✅ All evidence sorted! Now crack the rule in Step 3 below.</span>';
+      } else {
+        remaining.forEach(function(item) {
+          var active = st.selected && st.selected.w === item.w;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.draggable = true;
+          b.className = 'word-chip cursor-grab active:cursor-grabbing px-4 py-3 rounded-2xl border-2 font-extrabold text-sm sm:text-base select-none ' + (active
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-md scale-105'
+            : 'bg-white hover:border-indigo-400 border-slate-300 text-slate-900');
+          b.textContent = item.e + ' ' + item.w + ' 🔊';
+          b.ondragstart = function(ev) {
+            st.selected = item;
+            say(item.w);
+            if (ev.dataTransfer) {
+              ev.dataTransfer.setData('text/plain', item.w);
+              ev.dataTransfer.effectAllowed = 'move';
+            }
+          };
+          b.onclick = function() {
+            st.selected = item;
+            say(item.w);
+            render();
+          };
+          deck.appendChild(b);
+        });
+      }
+
+      // Render Sorted Chips inside Group A and Group B Buckets
+      var sA = document.getElementById('sortedAList');
+      sA.innerHTML = '';
+      st.placedA.forEach(function(w) {
+        var sp = document.createElement('span');
+        sp.className = 'bg-white border border-teal-300 text-teal-950 px-3 py-1 rounded-xl text-xs font-extrabold shadow-2xs';
+        sp.textContent = '✓ ' + w;
+        sA.appendChild(sp);
+      });
+
+      var sB = document.getElementById('sortedBList');
+      sB.innerHTML = '';
+      st.placedB.forEach(function(w) {
+        var sp = document.createElement('span');
+        sp.className = 'bg-white border border-amber-300 text-amber-950 px-3 py-1 rounded-xl text-xs font-extrabold shadow-2xs';
+        sp.textContent = '✓ ' + w;
+        sB.appendChild(sp);
+      });
+
+      // Render Step 3 Rule Discovery Options (With Optional Home-Language Translations)
+      var trPack = (st.lang !== 'en' && RULE_TRANS[cs.id] && RULE_TRANS[cs.id][st.lang]) ? RULE_TRANS[cs.id][st.lang] : null;
+      document.getElementById('ruleQuestion').textContent = cs.q;
+      var qTransEl = document.getElementById('ruleQuestionTrans');
+      if (trPack) {
+        qTransEl.textContent = trPack.q;
+        qTransEl.classList.remove('hidden');
+      } else {
+        qTransEl.classList.add('hidden');
+      }
+
+      var ro = document.getElementById('ruleOptions');
+      ro.innerHTML = '';
+      var rev = document.getElementById('ruleRevealBox');
+      var revEn = document.getElementById('ruleRevealEn');
+      var revTr = document.getElementById('ruleRevealTrans');
+      var isSolved = st.solved.indexOf(cs.id) > -1;
+      if (isSolved) {
+        revEn.textContent = '🎉 ' + cs.rule;
+        if (trPack) {
+          revTr.textContent = trPack.rule;
+          revTr.classList.remove('hidden');
+        } else {
+          revTr.classList.add('hidden');
+        }
+        rev.classList.remove('hidden');
+      } else {
+        rev.classList.add('hidden');
+      }
+
+      cs.opts.forEach(function(opt, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        var chosenRight = isSolved && idx === cs.ans;
+        b.className = 'w-full text-start px-4 py-3.5 rounded-2xl border-2 font-bold text-sm transition ' + (chosenRight
+          ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+          : 'border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/60 text-slate-800');
+        var optHtml = '<div>' + (chosenRight ? '✅ ' : '') + opt + '</div>';
+        if (trPack && trPack.opts[idx]) {
+          optHtml += '<div class="text-xs font-semibold text-indigo-700 mt-1">' + trPack.opts[idx] + '</div>';
+        }
+        b.innerHTML = optHtml;
+        b.onclick = function() {
+          if (idx === cs.ans) {
+            if (st.solved.indexOf(cs.id) === -1) {
+              st.solved.push(cs.id);
+              save();
+            }
+            render();
+            say(cs.rule);
+            toast('🔍 Case Solved! Rule unlocked.');
+          } else {
+            toast('Compare Group A and Group B clues again!');
+          }
+        };
+        ro.appendChild(b);
+      });
+    }
+
+    function handleDrop(targetGroup) {
+      if (!st.selected) {
+        toast('First drag or tap a mystery word in the box above!');
+        return;
+      }
+      if (st.selected.g === targetGroup) {
+        if (targetGroup === 'A') st.placedA.push(st.selected.w);
+        else st.placedB.push(st.selected.w);
+        var wordJustPlaced = st.selected.w;
+        st.selected = null;
+        render();
+        toast('✅ Great match: "' + wordJustPlaced + '"!');
+      } else {
+        toast('Listen to the clues in Group A and Group B—try the other bucket!');
+      }
+    }
+
+    // Wire Both HTML5 Drag-and-Drop & Click/Keyboard Handlers to Group A & Group B Buckets
+    function bindDropZone(el, group, hoverClass) {
+      el.onclick = function() { handleDrop(group); };
+      el.onkeydown = function(e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleDrop(group); }
+      };
+      el.ondragover = function(e) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        el.classList.add(hoverClass);
+      };
+      el.ondragleave = function() {
+        el.classList.remove(hoverClass);
+      };
+      el.ondrop = function(e) {
+        e.preventDefault();
+        el.classList.remove(hoverClass);
+        handleDrop(group);
+      };
+    }
+
+    bindDropZone(document.getElementById('dropGroupA'), 'A', 'drag-over-teal');
+    bindDropZone(document.getElementById('dropGroupB'), 'B', 'drag-over-amber');
+
+    document.getElementById('btnKids').onclick = function() {
+      st.level = 'kids'; st.c = 0; st.selected = null; st.placedA = []; st.placedB = []; render();
+    };
+    document.getElementById('btnOlder').onclick = function() {
+      st.level = 'older'; st.c = 0; st.selected = null; st.placedA = []; st.placedB = []; render();
+    };
+    document.getElementById('langSelect').onchange = function(e) {
+      st.lang = e.target.value; render();
+    };
+
+    // Report Modal Handlers
+    document.getElementById('btnReport').onclick = function() {
+      document.getElementById('studentNameInput').value = st.name;
+      document.getElementById('modalBadgeCount').textContent = st.solved.length;
+      document.getElementById('reportDate').textContent = new Date().toLocaleDateString();
+      var sl = document.getElementById('solvedList');
+      sl.innerHTML = '';
+      if (st.solved.length === 0) {
+        var emptyLi = document.createElement('li');
+        emptyLi.className = 'bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200 text-slate-500';
+        emptyLi.textContent = 'No cases solved yet — solve a case to earn your first badge!';
+        sl.appendChild(emptyLi);
+      } else {
+        st.solved.forEach(function(id) {
+          var li = document.createElement('li');
+          li.className = 'bg-emerald-50/70 px-3 py-2 rounded-xl border border-emerald-200 font-bold text-slate-800';
+          li.textContent = '🔍 ' + findCaseLabelById(id);
+          sl.appendChild(li);
+        });
+      }
+      document.getElementById('btnClearStep1').classList.remove('hidden');
+      document.getElementById('clearConfirmBox').classList.add('hidden');
+      document.getElementById('reportModal').classList.remove('hidden');
+      document.getElementById('reportModal').classList.add('flex');
+    };
+    document.getElementById('btnCloseModal').onclick = function() {
+      document.getElementById('reportModal').classList.add('hidden');
+      document.getElementById('reportModal').classList.remove('flex');
+    };
+    document.getElementById('studentNameInput').oninput = function(e) {
+      st.name = e.target.value; save();
+    };
+    document.getElementById('btnPrintReport').onclick = function() {
+      window.print();
+    };
+    document.getElementById('btnClearStep1').onclick = function() {
+      document.getElementById('btnClearStep1').classList.add('hidden');
+      document.getElementById('clearConfirmBox').classList.remove('hidden');
+      document.getElementById('clearConfirmBox').classList.add('flex');
+    };
+    document.getElementById('btnClearNo').onclick = function() {
+      document.getElementById('btnClearStep1').classList.remove('hidden');
+      document.getElementById('clearConfirmBox').classList.add('hidden');
+      document.getElementById('clearConfirmBox').classList.remove('flex');
+    };
+    document.getElementById('btnClearYes').onclick = function() {
+      st.solved = []; st.name = ''; save();
+      document.getElementById('btnCloseModal').click();
+      render();
+      toast('🗑️ Session log cleared.');
+    };
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
